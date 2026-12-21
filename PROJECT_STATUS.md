@@ -7,7 +7,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | # | Phase | Status |
 |---|---|---|
 | 1 | GitHub repository and project setup | ✅ Complete |
-| 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ⏳ Not started |
+| 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
 | 3 | Data preprocessing and feature engineering | ⏳ Not started |
 | 4 | Advanced SQL analytics and exploratory data analysis | ⏳ Not started |
 | 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
@@ -32,14 +32,28 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 - [x] Add smoke tests for the project skeleton (`tests/test_project_setup.py`)
 - [x] Make the initial commit and push to GitHub
 
-## Phase 2 – Dataset Acquisition and PostgreSQL Ingestion ⏳
+## Phase 2 – Dataset Acquisition and PostgreSQL Ingestion ✅
 
-- [ ] Document the data source, license, and download steps
-- [ ] Download the LendingClub dataset into `data/raw/` (git-ignored)
-- [ ] Profile the raw data (row and column counts, types, missing values)
-- [ ] Design the PostgreSQL schema (`sql/schema/`)
-- [ ] Build a reproducible ingestion script (`src/risklens/ingestion/`)
-- [ ] Validate row counts between the source file and the database
+- [x] Identify and verify the source: Kaggle `wordsforthewise/lending-club` v3, CC0 on Kaggle; provenance, licence caveat and checksums in `docs/data_source.md`
+- [x] Download the full accepted-loans file (2007-06 to 2018-12) into `data/raw/` (git-ignored); `scripts/download_data.py` reproduces and verifies it
+- [x] Fetch the official LendingClub data dictionary (`data/external/LCDataDictionary.xlsx`)
+- [x] Install PostgreSQL 17.12 locally; create role `risklens_app` (least privilege) and database `risklens` (`scripts/setup_database.py`)
+- [x] Connect through `.env` + SQLAlchemy + psycopg2, with no credentials in code
+- [x] Profile the full file: 2,260,701 rows × 151 columns, 0 duplicates, 33 non-loan footer rows (`reports/data_profile.md`)
+- [x] Generate a data dictionary with descriptions, types, missingness and leakage flags (38 high-risk fields) (`docs/data_dictionary.md`)
+- [x] Design a layered schema (`raw`, plus reserved `clean` and `analytics`) with PK, NOT NULL, CHECK and FK constraints and indexes (`sql/schema/`)
+- [x] Build a chunked ETL pipeline with COPY bulk load, idempotent upsert, rejected-record capture, run audit and logging (`src/risklens/ingestion/`)
+- [x] Load 2,260,668 loans in 735 s; a rerun inserted 0 rows
+- [x] Reconcile the database against the source: 8/8 checks pass (`reports/ingestion_validation.md`)
+- [x] Add tests: 27 total (unit tests plus PostgreSQL integration tests on an isolated schema)
+- [x] Document the schema and ingestion (`docs/database_schema.md`, `docs/ingestion.md`)
+
+**Known limitations**
+
+- `loan_status` is a snapshot at end-2018. 38.9% of loans are still `Current`, so recent vintages have no final outcome. Target definition is a Phase 3 decision.
+- Kaggle lists CC0, but the data originates from LendingClub, whose later download terms are not CC0. The data is not redistributed here.
+- Load throughput halves as the table grows (default PostgreSQL memory settings). This is acceptable at this size but not tuned.
+- Validation is structural. Values such as `dti = 999` or `annual_inc = 0` are loaded as published and flagged for Phase 3.
 
 ## Phase 3 – Preprocessing and Feature Engineering ⏳
 
@@ -100,3 +114,4 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | Date | Phase | Summary |
 |---|---|---|
 | 2026-12-20 | 1 | Repository scaffold, environment, documentation, and initial commit |
+| 2026-12-20 | 2 | Dataset acquisition, PostgreSQL setup, profiling, data dictionary, ETL pipeline, validation |

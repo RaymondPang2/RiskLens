@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phase 1 of 10 (project setup) is complete. No data has been ingested and no models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–2 of 10 are complete: project setup, plus data acquisition and PostgreSQL ingestion. No models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -14,11 +14,24 @@ An end-to-end credit risk analytics platform that uses statistical analysis, mac
 4. **Communicate the findings.** Present results in a Power BI dashboard for portfolio monitoring and a Streamlit app for scoring individual loans.
 5. **Engineer the work properly.** Keep the code modular, tested, and reproducible, with configuration in environment variables and no hard-coded credentials.
 
-## Dataset (planned)
+## Dataset
 
-The project will use the publicly available **LendingClub loan data** (accepted loans, roughly 2007–2018). Acquisition and ingestion are scheduled for Phase 2. Raw data is **not** committed to this repository; instructions for obtaining it will be added in Phase 2.
+**LendingClub accepted loans, 2007–2018Q4**, from the Kaggle dataset [`wordsforthewise/lending-club`](https://www.kaggle.com/datasets/wordsforthewise/lending-club) (version 3; listed on Kaggle as CC0 Public Domain). Raw data is **not** committed to this repository. `python scripts/download_data.py` fetches it and verifies its checksum. See [docs/data_source.md](docs/data_source.md) for provenance, licensing and manual download steps.
 
-**Leakage note:** Only features that would be known *at loan origination* will be used for modeling. Post-origination fields (for example payments received or recovery amounts) will be excluded to avoid target leakage.
+Verified by profiling the full file ([reports/data_profile.md](reports/data_profile.md)):
+
+| | |
+|---|---|
+| Loan records | 2,260,668 (plus 33 non-loan summary rows, which are rejected and documented) |
+| Columns | 151 |
+| Origination range | June 2007 – December 2018 |
+| File size | 392.6 MB gzip / 1.68 GB uncompressed |
+| Duplicate rows / loan ids | 0 / 0 |
+| Loan status at snapshot | Fully Paid 47.6%, Current 38.9%, Charged Off 11.9%, other 1.6% |
+
+Column descriptions, types, missingness and leakage flags for all 151 fields: [docs/data_dictionary.md](docs/data_dictionary.md).
+
+**Leakage note:** Only features known *at loan origination* will be used for modeling. The data dictionary flags 38 post-origination fields (payments, recoveries, hardship and settlement data, later credit pulls) that must be excluded to avoid target leakage.
 
 ## Planned Architecture
 
@@ -72,16 +85,18 @@ RiskLens/
 │   ├── interim/             #   intermediate transformations
 │   ├── processed/           #   model-ready datasets
 │   └── external/            #   third-party reference data
-├── docs/                    # Supporting documentation
+├── docs/                    # Data source, schema, ingestion, data dictionary
 ├── models/                  # Trained model artifacts (git-ignored)
 ├── notebooks/               # Jupyter notebooks for EDA and experiments
-├── reports/figures/         # Generated charts and analysis reports
+├── reports/                 # Profiling and validation reports; figures/
+├── scripts/                 # Command-line entry points (download, setup, ingest, ...)
 ├── sql/
-│   ├── schema/              # Table DDL
-│   ├── ingestion/           # Load and cleaning scripts
+│   ├── schema/              # Table DDL (schemas, raw tables, indexes)
+│   ├── ingestion/           # Post-load coverage checks
 │   └── analytics/           # Analytical queries (CTEs, window functions)
 ├── src/risklens/            # Reusable Python package
-│   ├── ingestion/           #   data acquisition and DB loading
+│   ├── ingestion/           #   source, profiling, validation, ETL pipeline, reconciliation
+│   ├── db.py                #   schema-script runner
 │   ├── preprocessing/       #   cleaning and type handling
 │   ├── features/            #   feature engineering
 │   ├── statistics/          #   hypothesis tests
@@ -102,7 +117,7 @@ RiskLens/
 | # | Phase | Status |
 |---|---|---|
 | 1 | GitHub repository and project setup | ✅ Complete |
-| 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ⏳ Not started |
+| 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
 | 3 | Data preprocessing and feature engineering | ⏳ Not started |
 | 4 | Advanced SQL analytics and exploratory data analysis | ⏳ Not started |
 | 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
@@ -117,7 +132,8 @@ RiskLens/
 ### Prerequisites
 - Python 3.10+ (developed on 3.12)
 - Git
-- PostgreSQL 14+ (needed from Phase 2)
+- PostgreSQL 14+ (developed on 17.12)
+- ~4 GB free disk in total: 1.36 GB temporary download, 0.39 GB source file kept, ~1.8 GB database table with indexes
 - Power BI Desktop (needed for Phase 8, Windows only)
 
 ### Setup
@@ -133,9 +149,23 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
+pip install -e .
 
 cp .env.example .env     # then edit .env with your own credentials
 ```
+
+### Build the raw database
+
+```bash
+python scripts/download_data.py        # fetch + verify the dataset (no Kaggle account needed)
+python scripts/setup_database.py       # create role, database, schemas, tables
+python scripts/profile_data.py         # profile the source file (~3-4 min)
+python scripts/build_profile_report.py # profiling report + data dictionary
+python scripts/ingest.py               # load raw.loans (~12 min; safe to rerun)
+python scripts/validate_ingestion.py   # reconcile database vs source
+```
+
+Details: [docs/ingestion.md](docs/ingestion.md) · Schema: [docs/database_schema.md](docs/database_schema.md)
 
 ### Run the tests
 
@@ -143,9 +173,23 @@ cp .env.example .env     # then edit .env with your own credentials
 pytest
 ```
 
+The integration tests run the pipeline against a temporary schema in your local PostgreSQL, and are skipped if it is not reachable.
+
 ## Results
 
-No results yet. Model performance metrics, statistical findings, and dashboards will be added here once the relevant phases are complete and the numbers can be reproduced.
+### Phase 2: data ingestion (verified)
+
+| Measure | Result |
+|---|---|
+| Loans loaded into `raw.loans` | 2,260,668 |
+| Rows rejected (documented in `raw.rejected_records`) | 33 non-loan summary rows |
+| Initial load time | 735 s (12.3 min) on a Windows 11 PC with 16 GB RAM |
+| Rerun | 0 rows inserted, 2,260,668 skipped (no duplicates) |
+| Reconciliation checks | 8 / 8 passed: row counts, primary key, required fields, date range, status distribution, non-null counts for all 151 columns, rerun idempotency |
+
+Full report: [reports/ingestion_validation.md](reports/ingestion_validation.md).
+
+No modeling results yet. Model performance metrics, statistical findings, and dashboards will be added once those phases are complete and the numbers can be reproduced.
 
 ## Author
 

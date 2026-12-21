@@ -24,6 +24,7 @@ data/external/*
 !data/**/.gitkeep
 *.csv
 *.csv.gz
+!docs/*.csv
 *.parquet
 *.zip
 
@@ -32,6 +33,10 @@ models/*
 !models/.gitkeep
 *.pkl
 *.joblib
+
+# ---------- Logs ----------
+logs/
+*.log
 
 # ---------- Jupyter ----------
 .ipynb_checkpoints/

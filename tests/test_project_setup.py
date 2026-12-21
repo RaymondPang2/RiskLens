@@ -28,7 +28,8 @@ def test_expected_directories_exist():
 
 def test_database_url_format():
     url = config.get_database_url()
-    assert url.startswith("postgresql+psycopg2://")
+    assert url.drivername == "postgresql+psycopg2"
+    assert "***" in str(url) or url.password is None  # password masked when rendered
 
 
 def test_random_seed_is_int():

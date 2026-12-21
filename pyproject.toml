@@ -14,7 +14,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
+markers = ["integration: needs a reachable PostgreSQL (skipped otherwise)"]
 
 [tool.ruff]
 line-length = 100

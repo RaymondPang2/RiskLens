@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy import URL, Engine, create_engine
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -21,11 +22,47 @@ MODEL_DIR = PROJECT_ROOT / os.getenv("MODEL_DIR", "models")
 RANDOM_SEED = int(os.getenv("RANDOM_SEED", "42"))
 
 
-def get_database_url() -> str:
-    """Build a SQLAlchemy PostgreSQL URL from environment variables."""
-    user = os.getenv("POSTGRES_USER", "")
-    password = os.getenv("POSTGRES_PASSWORD", "")
-    host = os.getenv("POSTGRES_HOST", "localhost")
-    port = os.getenv("POSTGRES_PORT", "5432")
-    db = os.getenv("POSTGRES_DB", "risklens")
-    return f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{db}"
+EXTERNAL_DATA_DIR = PROJECT_ROOT / "data" / "external"
+LOG_DIR = PROJECT_ROOT / "logs"
+RAW_SCHEMA = os.getenv("RAW_SCHEMA", "raw")
+
+
+def _url(user: str, password: str, database: str) -> URL:
+    return URL.create(
+        "postgresql+psycopg2",
+        username=user or None,
+        password=password or None,
+        host=os.getenv("POSTGRES_HOST", "localhost"),
+        port=int(os.getenv("POSTGRES_PORT", "5432")),
+        database=database,
+    )
+
+
+def get_database_url() -> URL:
+    """SQLAlchemy URL for the application user and RiskLens database.
+
+    Built with ``URL.create`` so special characters in passwords are escaped.
+    ``str()`` of the result masks the password, so it is safe to log.
+    """
+    return _url(
+        os.getenv("POSTGRES_USER", ""),
+        os.getenv("POSTGRES_PASSWORD", ""),
+        os.getenv("POSTGRES_DB", "risklens"),
+    )
+
+
+def get_admin_database_url() -> URL:
+    """SQLAlchemy URL for the superuser, connected to the ``postgres`` database.
+
+    Only used by ``scripts/setup_database.py`` to create the role and database.
+    """
+    return _url(
+        os.getenv("POSTGRES_ADMIN_USER", "postgres"),
+        os.getenv("POSTGRES_ADMIN_PASSWORD", ""),
+        "postgres",
+    )
+
+
+def get_engine(url: URL | None = None) -> Engine:
+    """Create a SQLAlchemy engine (defaults to the application connection)."""
+    return create_engine(url or get_database_url(), pool_pre_ping=True)

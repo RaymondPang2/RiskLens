@@ -6,6 +6,7 @@
 numpy>=1.26
 pandas>=2.2
 pyarrow>=15.0            # Parquet I/O for interim/processed data
+openpyxl>=3.1            # Read the LendingClub data dictionary (.xlsx)
 
 # --- Database / SQL ---
 SQLAlchemy>=2.0
