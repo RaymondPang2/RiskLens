@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phases 1–2 of 10 are complete: project setup, plus data acquisition and PostgreSQL ingestion. No models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–3 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, and preprocessing and feature engineering. No models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -31,7 +31,7 @@ Verified by profiling the full file ([reports/data_profile.md](reports/data_prof
 
 Column descriptions, types, missingness and leakage flags for all 151 fields: [docs/data_dictionary.md](docs/data_dictionary.md).
 
-**Leakage note:** Only features known *at loan origination* will be used for modeling. The data dictionary flags 38 post-origination fields (payments, recoveries, hardship and settlement data, later credit pulls) that must be excluded to avoid target leakage.
+**Leakage note:** Only features known *at loan origination* are used for modeling. The 38 post-origination fields (payments, recoveries, hardship and settlement data, later credit pulls) are never read from the database by the feature pipeline, and tests enforce this ([docs/preprocessing.md](docs/preprocessing.md)).
 
 ## Planned Architecture
 
@@ -97,8 +97,8 @@ RiskLens/
 ├── src/risklens/            # Reusable Python package
 │   ├── ingestion/           #   source, profiling, validation, ETL pipeline, reconciliation
 │   ├── db.py                #   schema-script runner
-│   ├── preprocessing/       #   cleaning and type handling
-│   ├── features/            #   feature engineering
+│   ├── preprocessing/       #   target, extraction, cleaning, splits, sklearn pipeline
+│   ├── features/            #   column registry (leakage decisions), engineering, screening
 │   ├── statistics/          #   hypothesis tests
 │   ├── modeling/            #   model training
 │   ├── evaluation/          #   metrics and validation
@@ -118,7 +118,7 @@ RiskLens/
 |---|---|---|
 | 1 | GitHub repository and project setup | ✅ Complete |
 | 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
-| 3 | Data preprocessing and feature engineering | ⏳ Not started |
+| 3 | Data preprocessing and feature engineering | ✅ Complete |
 | 4 | Advanced SQL analytics and exploratory data analysis | ⏳ Not started |
 | 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
 | 6 | Machine learning model development | ⏳ Not started |
@@ -167,6 +167,14 @@ python scripts/validate_ingestion.py   # reconcile database vs source
 
 Details: [docs/ingestion.md](docs/ingestion.md) · Schema: [docs/database_schema.md](docs/database_schema.md)
 
+### Build the model-ready datasets
+
+```bash
+python scripts/build_features.py       # target, cleaning, features, splits, pipeline (~2 min)
+```
+
+Writes `data/processed/{train,validation,test}.parquet`, `models/preprocessor.joblib` and `models/scoring_pipeline.joblib` (all git-ignored), plus the data quality report and feature dictionary. Details: [docs/preprocessing.md](docs/preprocessing.md) · Walkthrough: [notebooks/03_preprocessing_feature_engineering.ipynb](notebooks/03_preprocessing_feature_engineering.ipynb)
+
 ### Run the tests
 
 ```bash
@@ -188,6 +196,28 @@ The integration tests run the pipeline against a temporary schema in your local 
 | Reconciliation checks | 8 / 8 passed: row counts, primary key, required fields, date range, status distribution, non-null counts for all 151 columns, rerun idempotency |
 
 Full report: [reports/ingestion_validation.md](reports/ingestion_validation.md).
+
+### Phase 3: preprocessing and feature engineering (verified)
+
+**Target:** `default = 1` for Charged Off or Default, `0` for Fully Paid. To avoid selection bias from loans that had not yet resolved, only cohorts whose full term plus 6 months had elapsed by the March 2019 snapshot are kept: 36-month loans issued up to 2015-09, and 60-month loans up to 2013-09.
+
+| Measure | Result |
+|---|---|
+| Loans read | 2,260,668 |
+| Excluded: retired credit policy / immature cohorts / unresolved after maturity | 2,749 / 1,684,908 / 6 |
+| Removed in record cleaning (installment inconsistent with loan terms) | 83 |
+| Final modelling dataset | 572,922 loans, 14.60% default rate |
+| Model input features | 76 (56 source, 4 converted, 16 engineered), giving 137 model-matrix columns after encoding |
+| Source columns excluded | 87 of 151: 38 post-origination (leakage), 37 > 50% missing or constant in training, 12 identifier, target, text, proxy or redundant |
+| Most-missing kept features (train) | `mths_since_recent_inq` 21.7%, `mo_sin_old_il_acct` 21.0%; bureau aggregates 17.8% (not collected before 2012) |
+
+| Split (by issue month) | Issue months | Loans | Default rate |
+|---|---|---|---|
+| Train | 2007-06 to 2014-12 | 378,587 (66.1%) | 14.44% |
+| Validation | 2015-01 to 2015-04 | 80,176 (14.0%) | 15.04% |
+| Test (held out for Phase 7) | 2015-05 to 2015-09 | 114,159 (19.9%) | 14.83% |
+
+Validation and test contain only 36-month loans, because no later 60-month cohort has matured. Reports: [reports/data_quality_report.md](reports/data_quality_report.md) · [docs/feature_dictionary.md](docs/feature_dictionary.md).
 
 No modeling results yet. Model performance metrics, statistical findings, and dashboards will be added once those phases are complete and the numbers can be reproduced.
 

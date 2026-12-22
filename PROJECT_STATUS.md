@@ -8,7 +8,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 |---|---|---|
 | 1 | GitHub repository and project setup | ✅ Complete |
 | 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
-| 3 | Data preprocessing and feature engineering | ⏳ Not started |
+| 3 | Data preprocessing and feature engineering | ✅ Complete |
 | 4 | Advanced SQL analytics and exploratory data analysis | ⏳ Not started |
 | 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
 | 6 | Machine learning model development | ⏳ Not started |
@@ -55,13 +55,28 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 - Load throughput halves as the table grows (default PostgreSQL memory settings). This is acceptable at this size but not tuned.
 - Validation is structural. Values such as `dti = 999` or `annual_inc = 0` are loaded as published and flagged for Phase 3.
 
-## Phase 3 – Preprocessing and Feature Engineering ⏳
+## Phase 3 – Preprocessing and Feature Engineering ✅
 
-- [ ] Define the target variable (default vs. fully paid)
-- [ ] Exclude post-origination (leakage) features
-- [ ] Handle missing values, outliers, and type conversions
-- [ ] Engineer credit-risk features (for example DTI bands, credit history length, income ratios)
-- [ ] Use a time-aware train/test split strategy
+- [x] Verify Phase 2: `raw.loans` holds 2,260,668 loans; 2 successful ingestion runs; 27/27 existing tests pass
+- [x] Define the target: `default = 1` for Charged Off or Default, `0` for Fully Paid. Unknown statuses raise an error (`preprocessing/target.py`)
+- [x] Control selection bias: keep cohorts whose full term + 6 months had elapsed by the 2019-03 snapshot (36-month to 2015-09, 60-month to 2013-09); exclude the 2,749 "does not meet credit policy" loans and the 6 loans still unresolved after maturity
+- [x] Cleaning with counts before and after every step; value standardization (dates, percentages to fractions, term, grade, employment length, FICO, categories); invalid values set to missing; 83 records with an installment inconsistent with their loan terms removed. Final dataset: 572,922 loans
+- [x] Outliers kept and winsorized at train-fitted 0.5/99.5% quantiles; heavy-tailed amounts log-transformed
+- [x] Leakage prevention: a registry records a decision for all 151 columns; the 38 post-origination columns are never read from PostgreSQL; tests check the registry against the Phase 2 data dictionary
+- [x] 16 engineered features (loan-to-income, installment-to-income, DTI including the new loan, DTI bands, credit history length, revolving-balance-to-income, high utilization, inquiry flags, delinquency, public record, bankruptcy and derogatory flags, open-to-total accounts), each with documented reasoning
+- [x] Reusable scikit-learn components: `ColumnTransformer` (winsorize, impute + missing indicators, scale, one-hot), custom `Winsorizer`, stateless `OriginationFeatureBuilder`, raw-input scoring pipeline; all fitted on the training split only
+- [x] Chronological splits by issue month: train 2007-06 to 2014-12 (378,587; 14.44% default), validation 2015-01 to 2015-04 (80,176; 15.04%), test 2015-05 to 2015-09 (114,159; 14.83%); no overlap, every loan observed for at least term + 6 months
+- [x] Outputs: parquet splits in `data/processed/`, `models/preprocessor.joblib`, `models/scoring_pipeline.joblib`, feature dictionary (`docs/feature_dictionary.md`/`.csv`), data quality report (`reports/data_quality_report.md`), decisions document (`docs/preprocessing.md`), executed notebook (`notebooks/03_preprocessing_feature_engineering.ipynb`)
+- [x] Tests: 97 in total (70 new) covering target definitions, maturity boundaries, cleaning rules, feature formulas, leakage prevention, train-only fitting, and splits
+
+**Results:** 76 model input features (56 source, 4 converted, 16 engineered), which become 137 model-matrix columns after encoding; 87 of 151 source columns excluded. Full build: about 2 minutes.
+
+**Known limitations**
+
+- Validation and test contain only 36-month loans, because no 60-month cohort after 2013-09 has matured. 60-month behaviour is learned from training data only and cannot be evaluated out of time.
+- About 18% of training loans (2007-2012) lack bureau aggregates that LendingClub did not collect yet. They are imputed, with missing indicators.
+- Five `mths_since_*` columns are dropped (more than 50% missing). Their main information is kept through delinquency, record and derogatory flags.
+- Accepted loans only (no reject inference). `grade`, `sub_grade` and `int_rate` encode LendingClub's own risk model; Phase 6 should compare models with and without them.
 
 ## Phase 4 – SQL Analytics and EDA ⏳
 
@@ -115,3 +130,4 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 |---|---|---|
 | 2026-12-20 | 1 | Repository scaffold, environment, documentation, and initial commit |
 | 2026-12-20 | 2 | Dataset acquisition, PostgreSQL setup, profiling, data dictionary, ETL pipeline, validation |
+| 2026-12-21 | 3 | Target definition with maturity filter, cleaning, leakage registry, feature engineering, sklearn pipeline, chronological splits, reports, notebook, tests |
