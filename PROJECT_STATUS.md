@@ -9,7 +9,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 1 | GitHub repository and project setup | ✅ Complete |
 | 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
 | 3 | Data preprocessing and feature engineering | ✅ Complete |
-| 4 | Advanced SQL analytics and exploratory data analysis | ⏳ Not started |
+| 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
 | 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
 | 6 | Machine learning model development | ⏳ Not started |
 | 7 | Model evaluation and SHAP explainability | ⏳ Not started |
@@ -78,11 +78,37 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 - Five `mths_since_*` columns are dropped (more than 50% missing). Their main information is kept through delinquency, record and derogatory flags.
 - Accepted loans only (no reject inference). `grade`, `sub_grade` and `int_rate` encode LendingClub's own risk model; Phase 6 should compare models with and without them.
 
-## Phase 4 – SQL Analytics and EDA ⏳
+## Phase 4 – SQL Analytics and EDA ✅
 
-- [ ] Default rates by grade, term, purpose, state, and vintage (CTEs, window functions)
-- [ ] Portfolio exposure and concentration analysis
-- [ ] EDA notebook with visualizations
+- [x] Verify Phase 3: 97/97 existing tests pass; `raw.loans` holds 2,260,668 loans
+- [x] Build an `analytics` schema (`sql/analytics/ddl/`): Wilson CI functions, reference tables (`dim_state` with Census regions, `dim_purpose`, `dim_band`), the materialized view `loan_base`, and 9 reporting views for Power BI. The build is idempotent and takes about 3 minutes (`scripts/run_analytics.py`)
+- [x] Re-implement the Phase 3 population in SQL. `is_eligible` selects exactly the same 572,922 loan ids, and `default_flag` is NULL for unresolved loans, so they are never counted as non-defaults
+- [x] 20 analytical queries (`sql/analytics/queries/`) using joins (including non-equi range joins), CTEs, window functions, correlated and scalar subqueries, `CASE`, aggregates with `FILTER`, ranking, rolling averages, `generate_series` calendars, percentage calculations and grade-mix standardization
+- [x] Answer the portfolio questions: origination trends, default by purpose, grade, income, DTI and loan amount, 36- vs 60-month loans, vintage cohorts and exposure concentration. Full-portfolio and mature-cohort statistics are kept separate in every query
+- [x] EDA notebook (`notebooks/04_sql_analytics_eda.ipynb`, executed): Part A descriptive portfolio analysis from SQL; Part B model-oriented EDA on the **training split only** (validation and test not read). 16 figures in `reports/figures/p4_*.png`
+- [x] Business metrics with population, numerator, denominator and method (`docs/business_metrics.md`); analytics layer documentation (`docs/analytics_layer.md`)
+- [x] Findings report with evidence, business significance and limitations for 9 findings, plus 6 recommendations (`reports/phase4_findings.md`)
+- [x] SQL vs independent pandas validation: 94/94 checks pass (`reports/analytics_validation.md`)
+- [x] Tests: 128 in total (31 new), covering bands (and SQL/Python agreement), Wilson intervals (vs statsmodels), denominators, grade adjustment, concentration indices, population flags, query-file rules, and SQL integration on synthetic loans with hand-known outcomes plus production-layer reconciliation
+
+**Key results** (observational; see the findings report)
+
+| Metric | Value |
+|---|---|
+| Full portfolio | 2,260,668 loans, $34.02 bn originated, average $15,047, average rate 13.09%, average DTI 18.57% |
+| Eligible mature cohort | 572,922 loans (25.3%), 83,668 defaults, **14.60%** default rate (95% CI 14.51-14.70%) |
+| Default rate by grade | A 5.5% to G 37.1% |
+| 60- vs 36-month (same issue months) | 25.2% vs 12.5%; 1.3-1.5 times within every grade |
+| 36-month vintages | 9.9% (2010) to 14.9% (2015), also grade-adjusted |
+| Concentration | Debt consolidation + credit card refinancing 83.3% of amount; CA 14.1%; top 10 states 59% |
+
+**Known limitations**
+
+- Default rates exist only for 36-month loans issued up to 2015-09 and 60-month loans up to 2013-09: 21.9% of originated amount. Later vintages are described by volume and unresolved share only.
+- Accepted loans only. Segment default rates reflect LendingClub's underwriting selection (for example, verified-income loans default more, probably because riskier applications were verified).
+- Grade adjustment (direct standardization) controls for grade mix only. Every comparison remains observational; formal tests are left to Phase 5.
+- Wilson intervals describe sampling precision, not selection or model uncertainty.
+- `out_prncp` (post-origination) is used only to describe snapshot exposure in the analytics layer. The modelling pipeline still never reads it.
 
 ## Phase 5 – Statistical Analysis and Hypothesis Testing ⏳
 
@@ -131,3 +157,4 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 2026-12-20 | 1 | Repository scaffold, environment, documentation, and initial commit |
 | 2026-12-20 | 2 | Dataset acquisition, PostgreSQL setup, profiling, data dictionary, ETL pipeline, validation |
 | 2026-12-21 | 3 | Target definition with maturity filter, cleaning, leakage registry, feature engineering, sklearn pipeline, chronological splits, reports, notebook, tests |
+| 2026-12-22 | 4 | Analytics schema and Power BI views, 20 SQL queries, SQL-vs-pandas validation, EDA notebook and figures, business metrics, findings report, tests |

@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phases 1–3 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, and preprocessing and feature engineering. No models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–4 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, and SQL analytics and exploratory data analysis. No models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -39,7 +39,8 @@ Column descriptions, types, missingness and leakage flags for all 151 fields: [d
  LendingClub CSV ──► Python ingestion ──► PostgreSQL (raw schema)
                                               │
                                               ▼
-                              SQL cleaning / analytics views
+                     analytics schema: loan_base (materialized view),
+                     reference tables, 20 SQL queries, Power BI views
                                               │
                          ┌────────────────────┼─────────────────────┐
                          ▼                    ▼                     ▼
@@ -88,17 +89,18 @@ RiskLens/
 ├── docs/                    # Data source, schema, ingestion, data dictionary
 ├── models/                  # Trained model artifacts (git-ignored)
 ├── notebooks/               # Jupyter notebooks for EDA and experiments
-├── reports/                 # Profiling and validation reports; figures/
+├── reports/                 # Profiling, validation and findings reports; analytics/ (query results); figures/
 ├── scripts/                 # Command-line entry points (download, setup, ingest, ...)
 ├── sql/
 │   ├── schema/              # Table DDL (schemas, raw tables, indexes)
 │   ├── ingestion/           # Post-load coverage checks
-│   └── analytics/           # Analytical queries (CTEs, window functions)
+│   └── analytics/           # ddl/ (analytics schema, Power BI views) and queries/ (20 analytical queries)
 ├── src/risklens/            # Reusable Python package
 │   ├── ingestion/           #   source, profiling, validation, ETL pipeline, reconciliation
 │   ├── db.py                #   schema-script runner
 │   ├── preprocessing/       #   target, extraction, cleaning, splits, sklearn pipeline
 │   ├── features/            #   column registry (leakage decisions), engineering, screening
+│   ├── analytics/           #   SQL analytics layer runner, bands, metrics, SQL-vs-pandas validation
 │   ├── statistics/          #   hypothesis tests
 │   ├── modeling/            #   model training
 │   ├── evaluation/          #   metrics and validation
@@ -119,7 +121,7 @@ RiskLens/
 | 1 | GitHub repository and project setup | ✅ Complete |
 | 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
 | 3 | Data preprocessing and feature engineering | ✅ Complete |
-| 4 | Advanced SQL analytics and exploratory data analysis | ⏳ Not started |
+| 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
 | 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
 | 6 | Machine learning model development | ⏳ Not started |
 | 7 | Model evaluation and SHAP explainability | ⏳ Not started |
@@ -175,6 +177,17 @@ python scripts/build_features.py       # target, cleaning, features, splits, pip
 
 Writes `data/processed/{train,validation,test}.parquet`, `models/preprocessor.joblib` and `models/scoring_pipeline.joblib` (all git-ignored), plus the data quality report and feature dictionary. Details: [docs/preprocessing.md](docs/preprocessing.md) · Walkthrough: [notebooks/03_preprocessing_feature_engineering.ipynb](notebooks/03_preprocessing_feature_engineering.ipynb)
 
+### SQL analytics and exploratory analysis
+
+```bash
+python scripts/run_analytics.py        # build the analytics schema (~3 min) and run the 20 queries
+python scripts/validate_analytics.py   # check every SQL result against an independent pandas calculation
+python scripts/make_phase4_notebook.py # regenerate the EDA notebook source (optional)
+jupyter nbconvert --to notebook --execute --inplace notebooks/04_sql_analytics_eda.ipynb
+```
+
+Analytics layer: [docs/analytics_layer.md](docs/analytics_layer.md) · Metric definitions: [docs/business_metrics.md](docs/business_metrics.md) · Findings: [reports/phase4_findings.md](reports/phase4_findings.md) · Notebook: [notebooks/04_sql_analytics_eda.ipynb](notebooks/04_sql_analytics_eda.ipynb)
+
 ### Run the tests
 
 ```bash
@@ -218,6 +231,28 @@ Full report: [reports/ingestion_validation.md](reports/ingestion_validation.md).
 | Test (held out for Phase 7) | 2015-05 to 2015-09 | 114,159 (19.9%) | 14.83% |
 
 Validation and test contain only 36-month loans, because no later 60-month cohort has matured. Reports: [reports/data_quality_report.md](reports/data_quality_report.md) · [docs/feature_dictionary.md](docs/feature_dictionary.md).
+
+### Phase 4: SQL analytics and exploratory analysis (verified)
+
+The `analytics` schema in PostgreSQL holds a standardized loan-level materialized view (`loan_base`), reference tables (states with Census regions, purposes, fixed bands), Wilson confidence-interval functions and 9 reporting views for Power BI. Twenty query files in `sql/analytics/queries/` use joins, CTEs, window functions, subqueries, `CASE`, ranking, rolling averages and date series. All 94 validation checks pass: every SQL result matches an independent pandas calculation, and the SQL eligible cohort holds exactly the 572,922 loan ids of the Phase 3 modelling dataset ([reports/analytics_validation.md](reports/analytics_validation.md)).
+
+Two populations are always kept apart. The **full portfolio** (all 2,260,668 loans) is used for volume and exposure. The **eligible mature cohort** (572,922 loans whose outcome is final) is used for every default rate. Unresolved loans are never counted as non-defaults.
+
+| KPI | Population | Value |
+|---|---|---|
+| Loans / originated amount | Full portfolio | 2,260,668 / $34.02 bn |
+| Average loan amount / interest rate / DTI | Full portfolio | $15,047 / 13.09% / 18.57% |
+| Principal outstanding at snapshot (2019-03) | Loans with a balance | $9.51 bn |
+| Historical default rate | Eligible mature cohort | 14.60% (95% CI 14.51–14.70%) |
+
+Selected findings (observational, not causal; details, limitations and recommendations in [reports/phase4_findings.md](reports/phase4_findings.md)):
+
+* Default rate rises from 5.5% (grade A) to 37.1% (grade G).
+* Within each grade, 60-month loans default at 1.3–1.5 times the 36-month rate, at nearly the same interest rate. They hold 51% of outstanding principal.
+* Default rates fall from 20.5% (income below $30k) to 10.1% ($150k+), and rise from 10.9% (DTI 0–5%) to 22.8% (35%+). Much of both gradients remains after adjusting for grade mix.
+* 36-month vintages worsened from 9.9% (2010) to 14.9% (2015), also within grades.
+* Debt consolidation and credit card refinancing hold 83% of originated amount; California holds 14%.
+* Snapshot shortcuts give 20.0% (resolved loans only) or 8.0% (unresolved counted as repaid) for the 2017 36-month vintage. This is why default rates use mature cohorts only.
 
 No modeling results yet. Model performance metrics, statistical findings, and dashboards will be added once those phases are complete and the numbers can be reproduced.
 

@@ -25,6 +25,8 @@ data/external/*
 *.csv
 *.csv.gz
 !docs/*.csv
+# small aggregate SQL query results (Phase 4)
+!reports/analytics/*.csv
 *.parquet
 *.zip
 
