@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phases 1–4 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, and SQL analytics and exploratory data analysis. No models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–5 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, and statistical analysis and hypothesis testing. No predictive models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -101,7 +101,7 @@ RiskLens/
 │   ├── preprocessing/       #   target, extraction, cleaning, splits, sklearn pipeline
 │   ├── features/            #   column registry (leakage decisions), engineering, screening
 │   ├── analytics/           #   SQL analytics layer runner, bands, metrics, SQL-vs-pandas validation
-│   ├── statistics/          #   hypothesis tests
+│   ├── statistics/          #   descriptive stats, hypothesis tests, inferential logistic regression
 │   ├── modeling/            #   model training
 │   ├── evaluation/          #   metrics and validation
 │   ├── explainability/      #   SHAP analysis
@@ -122,7 +122,7 @@ RiskLens/
 | 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
 | 3 | Data preprocessing and feature engineering | ✅ Complete |
 | 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
-| 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
+| 5 | Statistical analysis and hypothesis testing | ✅ Complete |
 | 6 | Machine learning model development | ⏳ Not started |
 | 7 | Model evaluation and SHAP explainability | ⏳ Not started |
 | 8 | Power BI dashboard | ⏳ Not started |
@@ -187,6 +187,16 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/04_sql_analytics_e
 ```
 
 Analytics layer: [docs/analytics_layer.md](docs/analytics_layer.md) · Metric definitions: [docs/business_metrics.md](docs/business_metrics.md) · Findings: [reports/phase4_findings.md](reports/phase4_findings.md) · Notebook: [notebooks/04_sql_analytics_eda.ipynb](notebooks/04_sql_analytics_eda.ipynb)
+
+### Statistical analysis and hypothesis testing
+
+```bash
+python scripts/run_statistics.py       # 16 hypothesis tests + 3 logistic regressions on the training split (~1.5 min)
+python scripts/make_phase5_notebook.py # regenerate the notebook source (optional)
+jupyter nbconvert --to notebook --execute --inplace notebooks/05_statistical_analysis.ipynb
+```
+
+Writes every result table to `reports/statistics/`. Report: [reports/phase5_statistical_analysis.md](reports/phase5_statistical_analysis.md) · Test table: [reports/statistics/hypothesis_tests.md](reports/statistics/hypothesis_tests.md) · Notebook: [notebooks/05_statistical_analysis.ipynb](notebooks/05_statistical_analysis.ipynb)
 
 ### Run the tests
 
@@ -254,7 +264,23 @@ Selected findings (observational, not causal; details, limitations and recommend
 * Debt consolidation and credit card refinancing hold 83% of originated amount; California holds 14%.
 * Snapshot shortcuts give 20.0% (resolved loans only) or 8.0% (unresolved counted as repaid) for the 2017 36-month vintage. This is why default rates use mature cohorts only.
 
-No modeling results yet. Model performance metrics, statistical findings, and dashboards will be added once those phases are complete and the numbers can be reproduced.
+### Phase 5: statistical analysis and hypothesis testing (verified)
+
+Seven research questions tested on the **training split only** (378,587 mature loans issued 2007-06 to 2014-12, 14.44% default; validation and test not read). Each of the 16 primary tests (Welch t, Mann-Whitney U, chi-square, two-proportion z, trend, Cochran-Mantel-Haenszel) reports hypotheses, assumption checks, statistic, Holm and Benjamini-Hochberg adjusted p-values, an effect size with 95% CI and a default-rate gap with 95% CI. At this sample size a 0.32-point difference is detectable, so a result counts as **material** only if it is significant after Holm correction and the default-rate gap is at least 2 percentage points.
+
+| Question | Finding (associations, not causes) | Material |
+|---|---|---|
+| DTI | Defaulters' mean DTI 18.23% vs 16.60% (d = 0.21); top vs bottom quartile +6.56 pp | Yes |
+| Purpose | Small business 24.9% vs car 10.8%; overall Cramér's V = 0.061 | Yes |
+| Grade | 5.57% (A) to 36.93% (G), monotonic (V = 0.195) | Yes |
+| Income | Geometric mean income of defaulters 0.884 times; top vs bottom quartile -7.68 pp | Yes |
+| Revolving utilization | Top vs bottom quartile +5.55 pp, but no association once FICO and grade are held fixed | Univariate only |
+| Past delinquency | +0.69 pp; adjusted odds ratio 0.996 | No |
+| 60- vs 36-month (same issue months) | 25.21% vs 12.55%; Mantel-Haenszel OR 1.54 within grade x issue year | Yes |
+
+An inferential logistic regression (statsmodels, standard errors clustered by issue month, all VIFs below 1.81) gives adjusted odds ratios of 2.25 for a 60-month term, 0.69 per doubling of income, 1.17 per 10 points of DTI, 1.26 per $10k of loan amount, 0.80 per 20 FICO points and 1.17 per recent inquiry. Adding LendingClub's grade or interest rate improves the fit (McFadden R² 0.0555 to 0.0634) but barely changes the DTI, income and loan amount effects. Accepted loans only: see the selection-bias discussion in [reports/phase5_statistical_analysis.md](reports/phase5_statistical_analysis.md).
+
+No predictive modeling results yet. Model performance metrics and dashboards will be added once those phases are complete and the numbers can be reproduced.
 
 ## Author
 

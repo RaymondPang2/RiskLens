@@ -10,7 +10,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 2 | LendingClub dataset acquisition and PostgreSQL ingestion | ✅ Complete |
 | 3 | Data preprocessing and feature engineering | ✅ Complete |
 | 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
-| 5 | Statistical analysis and hypothesis testing | ⏳ Not started |
+| 5 | Statistical analysis and hypothesis testing | ✅ Complete |
 | 6 | Machine learning model development | ⏳ Not started |
 | 7 | Model evaluation and SHAP explainability | ⏳ Not started |
 | 8 | Power BI dashboard | ⏳ Not started |
@@ -110,11 +110,39 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 - Wilson intervals describe sampling precision, not selection or model uncertainty.
 - `out_prncp` (post-origination) is used only to describe snapshot exposure in the analytics layer. The modelling pipeline still never reads it.
 
-## Phase 5 – Statistical Analysis and Hypothesis Testing ⏳
+## Phase 5 – Statistical Analysis and Hypothesis Testing ✅
 
-- [ ] Chi-square tests of independence for categorical drivers
-- [ ] t-tests / Mann-Whitney U tests for numeric drivers
-- [ ] Effect sizes and multiple-comparison correction
+- [x] Verify Phase 4: 128/128 existing tests pass, ruff clean, analytics outputs and Phase 3 splits present
+- [x] Reusable modules in `src/risklens/statistics/`: `descriptive` (mean, median, variance, SD, quartiles, IQR, skewness, conditional default rates with Wilson CIs, quantile rates, Pearson/Spearman with Fisher-z CIs), `hypothesis` (Welch t, Mann-Whitney U, chi-square, two-proportion z, linear-by-linear trend, Cochran-Mantel-Haenszel, Holm/BH correction, minimum detectable difference), `inference` (logistic regression with issue-month clustered SEs, odds ratios, VIF/GVIF, marginal effects), `research` (the seven research questions)
+- [x] Seven research questions answered with 16 primary tests, each with H0/H1, rationale for the test, assumption checks, sample sizes, statistic, p-value, Holm and BH adjusted p-values, effect size with 95% CI, a default-rate gap with 95% CI and a plain-language interpretation; post-hoc families (14 purposes, 6 adjacent grades) corrected within family
+- [x] Practical significance separated from statistical significance: materiality threshold of 2 percentage points fixed in advance; detectable difference at training size is 0.32 pp
+- [x] Comparable cohorts for the term question: issue months 2010-05 to 2013-09 (both terms issued and matured), plus CMH within 28 grade x issue-year strata
+- [x] Logistic regression for inference (statsmodels): three nested models (borrower characteristics; + grade; + interest rate), adjusted odds ratios with 95% CIs, average marginal effects, VIF/GVIF, likelihood-ratio comparison
+- [x] Data integrity: training split only (the loader refuses other files and loans after 2014-12); origination-time columns only (tested against the Phase 3 registry); no `addr_state`/`zip_code`; selection bias documented
+- [x] Outputs: `reports/statistics/` (32 CSV tables, generated `hypothesis_tests.md`, manifest), written report `reports/phase5_statistical_analysis.md`, executed notebook `notebooks/05_statistical_analysis.ipynb`, 10 figures `reports/figures/p5_*.png`
+- [x] Tests: 164 in total (36 new) checking each statistic against hand formulas or SciPy/statsmodels references (Welch df and CI, AUC by brute force, z vs chi-square, Holm/BH values, CMH under confounding, VIF vs statsmodels, logit recovering simulated odds ratios), plus data-integrity tests
+
+**Key results** (training split, 378,587 loans, 14.44% default; associations, not causes)
+
+| Question | Result | Material? |
+|---|---|---|
+| Q1 DTI | Mean 18.23% vs 16.60% (d = 0.21); top vs bottom quartile +6.56 pp | Yes |
+| Q2 Purpose | V = 0.061; small business 24.9% vs car 10.8% | Yes |
+| Q3 Grade | 5.57% (A) to 36.93% (G); V = 0.195; trend z = -120.1 | Yes |
+| Q4 Income | Geometric mean ratio 0.884 (d = -0.23); top vs bottom quartile -7.68 pp | Yes |
+| Q5 Revolving utilization | d = 0.17; top vs bottom quartile +5.55 pp; adjusted OR 0.999 with grade | Univariate only |
+| Q6 Delinquency | +0.69 pp (h = 0.02); adjusted OR 0.996 | No |
+| Q7 Term | 25.21% vs 12.55% same issue months; MH OR 1.54 within grade x year | Yes |
+
+All 16 primary tests are significant after Holm correction; 12 are material. Adjusted odds ratios (model A): 60-month term 2.25, per doubling of income 0.69, per 10 pp DTI 1.17, per \$10k loan amount 1.26, per 20 FICO points 0.80, per inquiry 1.17. Adding grade raises McFadden R² from 0.0555 to 0.0634 but leaves DTI, income and loan amount effects nearly unchanged.
+
+**Known limitations**
+
+- Accepted loans only: the results describe LendingClub's approved population (DTI capped at 40%, FICO floor), with range restriction and possible reversal of associations (past delinquency). No reject inference.
+- Observational: adjusted odds ratios are associations conditional on measured characteristics, not causal effects.
+- Training vintages 2007-2014 only; 60-month loans 2010-05 to 2013-09 only.
+- Univariate tests treat loans as independent; only the regression clusters by issue month.
+- The 2 pp materiality threshold and Cohen's labels are conventions.
 
 ## Phase 6 – Machine Learning Model Development ⏳
 
@@ -158,3 +186,4 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 2026-12-20 | 2 | Dataset acquisition, PostgreSQL setup, profiling, data dictionary, ETL pipeline, validation |
 | 2026-12-21 | 3 | Target definition with maturity filter, cleaning, leakage registry, feature engineering, sklearn pipeline, chronological splits, reports, notebook, tests |
 | 2026-12-22 | 4 | Analytics schema and Power BI views, 20 SQL queries, SQL-vs-pandas validation, EDA notebook and figures, business metrics, findings report, tests |
+| 2026-12-23 | 5 | Statistics modules, 16 hypothesis tests for 7 research questions with effect sizes and Holm/BH correction, inferential logistic regression with clustered SEs and VIF, notebook, figures, report, tests |
