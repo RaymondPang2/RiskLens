@@ -20,6 +20,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     roc_auc_score,
+    roc_curve,
 )
 
 #: Threshold-free metrics; higher is better unless listed in LOWER_IS_BETTER.
@@ -100,3 +101,27 @@ def calibration_table(y_true, p, n_bins: int = 10) -> pd.DataFrame:
     df["bin"] = pd.qcut(df["p"].rank(method="first"), n_bins, labels=False)
     return (df.groupby("bin").agg(loans=("y", "size"), mean_predicted=("p", "mean"),
                                   observed_rate=("y", "mean")).reset_index())
+
+
+def ks_statistic(y_true, p) -> float:
+    """Kolmogorov-Smirnov statistic: the largest gap between the cumulative
+    score distributions of defaulted and repaid loans (max of TPR - FPR)."""
+    y = np.asarray(y_true).astype(int)
+    fpr, tpr, _ = roc_curve(y, np.asarray(p, dtype="float64"), drop_intermediate=False)
+    return float(np.max(np.abs(tpr - fpr)))
+
+
+def confusion_rates(tn: int, fp: int, fn: int, tp: int) -> dict[str, float]:
+    """Sensitivity (recall), specificity, false-positive and false-negative rates."""
+    pos, neg = tp + fn, tn + fp
+    return {"sensitivity": tp / pos if pos else np.nan,
+            "specificity": tn / neg if neg else np.nan,
+            "false_positive_rate": fp / neg if neg else np.nan,
+            "false_negative_rate": fn / pos if pos else np.nan}
+
+
+def full_metrics(y_true, p, threshold: float) -> dict[str, float]:
+    """Every Phase 7 metric at one frozen threshold."""
+    t = threshold_metrics(y_true, p, threshold)
+    return {**probability_metrics(y_true, p), "ks": ks_statistic(y_true, p), **t,
+            **confusion_rates(t["tn"], t["fp"], t["fn"], t["tp"])}

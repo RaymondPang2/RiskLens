@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phases 1–6 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, statistical analysis and hypothesis testing, and machine learning model development. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–7 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, statistical analysis and hypothesis testing, machine learning model development, and final model evaluation with SHAP explainability. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -103,8 +103,8 @@ RiskLens/
 │   ├── analytics/           #   SQL analytics layer runner, bands, metrics, SQL-vs-pandas validation
 │   ├── statistics/          #   descriptive stats, hypothesis tests, inferential logistic regression
 │   ├── modeling/            #   guarded data loading, chronological CV, tuning, training, selection
-│   ├── evaluation/          #   metrics and validation
-│   ├── explainability/      #   SHAP analysis
+│   ├── evaluation/          #   metrics, calibration, thresholds, segments, guarded test access
+│   ├── explainability/      #   SHAP values, importance comparison, plots
 │   ├── utils/               #   shared helpers
 │   └── config.py            #   environment-based settings
 ├── tests/                   # pytest test suite
@@ -124,7 +124,7 @@ RiskLens/
 | 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
 | 5 | Statistical analysis and hypothesis testing | ✅ Complete |
 | 6 | Machine learning model development | ✅ Complete |
-| 7 | Model evaluation and SHAP explainability | ⏳ Not started |
+| 7 | Model evaluation and SHAP explainability | ✅ Complete |
 | 8 | Power BI dashboard | ⏳ Not started |
 | 9 | Streamlit prediction application | ⏳ Not started |
 | 10 | Testing, documentation, and deployment | ⏳ Not started |
@@ -208,6 +208,16 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_model_training.
 
 Writes `reports/modeling/` and `models/` (git-ignored). Report: [reports/phase6_model_development.md](reports/phase6_model_development.md) · All tables: [reports/modeling/model_comparison.md](reports/modeling/model_comparison.md) · Notebook: [notebooks/06_model_training.ipynb](notebooks/06_model_training.ipynb)
 
+### Evaluate and explain the final model
+
+```bash
+python scripts/evaluate_model.py       # freeze decisions on validation, evaluate on test, explain (~4 min)
+python scripts/make_phase7_notebook.py # regenerate the notebook source (optional)
+jupyter nbconvert --to notebook --execute --inplace notebooks/07_model_evaluation_explainability.ipynb
+```
+
+Performance: [reports/phase7_model_evaluation.md](reports/phase7_model_evaluation.md) · Explainability: [reports/phase7_explainability.md](reports/phase7_explainability.md) · Model card: [docs/model_card.md](docs/model_card.md) · Notebook: [notebooks/07_model_evaluation_explainability.ipynb](notebooks/07_model_evaluation_explainability.ipynb)
+
 ### Run the tests
 
 ```bash
@@ -248,7 +258,7 @@ Full report: [reports/ingestion_validation.md](reports/ingestion_validation.md).
 |---|---|---|---|
 | Train | 2007-06 to 2014-12 | 378,587 (66.1%) | 14.44% |
 | Validation | 2015-01 to 2015-04 | 80,176 (14.0%) | 15.04% |
-| Test (held out for Phase 7) | 2015-05 to 2015-09 | 114,159 (19.9%) | 14.83% |
+| Test (used once, in Phase 7) | 2015-05 to 2015-09 | 114,159 (19.9%) | 14.83% |
 
 Validation and test contain only 36-month loans, because no later 60-month cohort has matured. Reports: [reports/data_quality_report.md](reports/data_quality_report.md) · [docs/feature_dictionary.md](docs/feature_dictionary.md).
 
@@ -303,6 +313,28 @@ Models are tuned with chronological cross-validation on the training split and c
 | Dummy | 0.5000 | 0.4236 | |
 
 XGBoost's advantage over logistic regression is reliable but small (+0.0092 AUC, 95% interval 0.0075 to 0.0111). Class weighting and undersampling do not improve ranking and inflate predicted probabilities to 41–45% on average. Details: [reports/phase6_model_development.md](reports/phase6_model_development.md).
+
+### Phase 7: final evaluation and explainability (verified)
+
+The model, its calibration and the threshold were frozen on validation data before the test split was opened. Test split: **114,159 36-month loans issued 2015-05 to 2015-09, 14.83% default**.
+
+| Model (test split) | ROC-AUC | PR-AUC | KS | Log loss | Brier |
+|---|---|---|---|---|---|
+| **Final model** (XGBoost, Platt-calibrated) | **0.7082** (95% CI 0.7039–0.7116) | **0.2888** | **0.304** | **0.3842** | **0.1173** |
+| XGBoost without LendingClub's grade and rate | 0.6976 | 0.2783 | 0.289 | 0.3885 | 0.1184 |
+| Logistic regression baseline | 0.6987 | 0.2772 | 0.290 | 0.3897 | 0.1187 |
+| Dummy | 0.5000 | 0.1483 | 0.000 | 0.4198 | 0.1263 |
+
+* **Calibration:** mean predicted PD 14.66% against 14.83% observed; predicted and observed rates agree within 0.6 points in every PD band.
+* **Threshold (illustrative, PD of 16.5% or more):** recall 61.9%, precision 25.2%, specificity 68.1%, accuracy 67.2%. It rests on assumed costs and is not a lending rule.
+* **Main drivers (SHAP; not causes):** LendingClub's sub-grade and interest rate (26% of importance), recent credit seeking (14%), debt-to-income (7%), income (7%) and loan-to-income (6%).
+* **Weak spots:** weaker ranking and more false flags for borrowers below $30k income, under-prediction in grades E and F, and no evidence for 60-month loans.
+
+This is an educational exercise, not a lending decision system.
+
+![Calibration on validation and test](reports/figures/p7_04_calibration_curve.png)
+
+![SHAP importance by loan](reports/figures/p7_14_shap_beeswarm.png)
 
 ## Author
 

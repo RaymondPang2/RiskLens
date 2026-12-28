@@ -12,7 +12,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
 | 5 | Statistical analysis and hypothesis testing | ✅ Complete |
 | 6 | Machine learning model development | ✅ Complete |
-| 7 | Model evaluation and SHAP explainability | ⏳ Not started |
+| 7 | Model evaluation and SHAP explainability | ✅ Complete |
 | 8 | Power BI dashboard | ⏳ Not started |
 | 9 | Streamlit prediction application | ⏳ Not started |
 | 10 | Testing, documentation, and deployment | ⏳ Not started |
@@ -170,11 +170,35 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 
 **Known limitations:** accepted loans only; validation holds four months of 36-month loans; searches of 8 to 20 draws; validation metrics are slightly optimistic for the selected model.
 
-## Phase 7 – Model Evaluation and SHAP Explainability ⏳
+## Phase 7 – Model Evaluation and SHAP Explainability ✅
 
-- [ ] ROC-AUC, PR-AUC, KS statistic, calibration
-- [ ] Threshold selection based on business cost
-- [ ] Global and local SHAP explanations
+- [x] Verify Phase 6: the full training run had been cut off by a shutdown, so it was rerun and committed before this phase; all 11 saved models reproduce their reported validation metrics
+- [x] Freeze model, calibration, threshold, comparison models and evaluation plan on validation data (`reports/evaluation/frozen_decisions.json`); the test loader requires that record and checks model hashes
+- [x] Final test evaluation with bootstrap confidence intervals, compared with validation, both logistic baselines, the independent model, the dummy and LendingClub's own sub-grade
+- [x] Calibration: Platt and isotonic compared on later validation months; Platt adopted; distortion from weighting and undersampling measured
+- [x] Threshold analysis under three illustrative cost scenarios
+- [x] Performance by income, loan amount, purpose, grade and issue month; drift (PSI)
+- [x] SHAP: global importance, beeswarm, dependence, three individual waterfalls; compared with gain, permutation and logistic regression, for the full and independent models
+- [x] Outputs: `reports/phase7_model_evaluation.md`, `reports/phase7_explainability.md`, `docs/model_card.md`, `reports/evaluation/`, `reports/explainability/`, executed `notebooks/07_model_evaluation_explainability.ipynb`, 19 figures `reports/figures/p7_*.png`
+- [x] Tests: 243 in total (38 new)
+
+**Key results** (test split, 114,159 loans issued 2015-05 to 2015-09, 14.83% default)
+
+| Metric | Value |
+|---|---|
+| ROC-AUC (95% CI) | 0.7082 (0.7039 to 0.7116); validation 0.7004 |
+| PR-AUC / KS | 0.2888 / 0.3042 |
+| Log loss / Brier | 0.3842 / 0.1173 |
+| Mean predicted PD vs observed | 14.66% vs 14.83% |
+| At PD of 16.5% or more | accuracy 67.2%, precision 25.2%, recall 61.9%, F1 0.358 |
+| Gain over logistic regression baseline | +0.0095 ROC-AUC (0.0077 to 0.0114) |
+
+**Known limitations**
+
+- Validation and test contain 36-month loans only: 60-month predictions are unverified.
+- Weaker for borrowers below $30k income (ROC-AUC 0.664; 67.9% of repaid loans flagged at the illustrative threshold); under-predicts grades E and F.
+- Accepted loans only, nine months of 2015, and inputs that encode LendingClub's past decisions. Fairness cannot be tested with these data.
+- The threshold uses assumed costs. No claim of regulatory compliance or production readiness.
 
 ## Phase 8 – Power BI Dashboard ⏳
 
@@ -207,3 +231,4 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 | 2026-12-22 | 4 | Analytics schema and Power BI views, 20 SQL queries, SQL-vs-pandas validation, EDA notebook and figures, business metrics, findings report, tests |
 | 2026-12-23 | 5 | Statistics modules, 16 hypothesis tests for 7 research questions with effect sizes and Holm/BH correction, inferential logistic regression with clustered SEs and VIF, notebook, figures, report, tests |
 | 2026-12-27 | 6 | Modelling modules, chronological tuning of four model families on two feature sets, imbalance and 36-month experiments, candidate selection, saved pipelines, notebook, figures, report, tests |
+| 2026-12-27 | 7 | Frozen decisions, final test evaluation, calibration, threshold and segment analysis, SHAP explainability, reports, model card, notebook, figures, tests |
