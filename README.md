@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phases 1–5 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, and statistical analysis and hypothesis testing. No predictive models have been trained yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–6 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, statistical analysis and hypothesis testing, and machine learning model development. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -102,7 +102,7 @@ RiskLens/
 │   ├── features/            #   column registry (leakage decisions), engineering, screening
 │   ├── analytics/           #   SQL analytics layer runner, bands, metrics, SQL-vs-pandas validation
 │   ├── statistics/          #   descriptive stats, hypothesis tests, inferential logistic regression
-│   ├── modeling/            #   model training
+│   ├── modeling/            #   guarded data loading, chronological CV, tuning, training, selection
 │   ├── evaluation/          #   metrics and validation
 │   ├── explainability/      #   SHAP analysis
 │   ├── utils/               #   shared helpers
@@ -123,7 +123,7 @@ RiskLens/
 | 3 | Data preprocessing and feature engineering | ✅ Complete |
 | 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
 | 5 | Statistical analysis and hypothesis testing | ✅ Complete |
-| 6 | Machine learning model development | ⏳ Not started |
+| 6 | Machine learning model development | ✅ Complete |
 | 7 | Model evaluation and SHAP explainability | ⏳ Not started |
 | 8 | Power BI dashboard | ⏳ Not started |
 | 9 | Streamlit prediction application | ⏳ Not started |
@@ -197,6 +197,16 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/05_statistical_ana
 ```
 
 Writes every result table to `reports/statistics/`. Report: [reports/phase5_statistical_analysis.md](reports/phase5_statistical_analysis.md) · Test table: [reports/statistics/hypothesis_tests.md](reports/statistics/hypothesis_tests.md) · Notebook: [notebooks/05_statistical_analysis.ipynb](notebooks/05_statistical_analysis.ipynb)
+
+### Train the models
+
+```bash
+python scripts/train_models.py         # tune, train, compare and save (~80 min; resumes if interrupted)
+python scripts/make_phase6_notebook.py # regenerate the notebook source (optional)
+jupyter nbconvert --to notebook --execute --inplace notebooks/06_model_training.ipynb
+```
+
+Writes `reports/modeling/` and `models/` (git-ignored). Report: [reports/phase6_model_development.md](reports/phase6_model_development.md) · All tables: [reports/modeling/model_comparison.md](reports/modeling/model_comparison.md) · Notebook: [notebooks/06_model_training.ipynb](notebooks/06_model_training.ipynb)
 
 ### Run the tests
 
@@ -280,7 +290,19 @@ Seven research questions tested on the **training split only** (378,587 mature l
 
 An inferential logistic regression (statsmodels, standard errors clustered by issue month, all VIFs below 1.81) gives adjusted odds ratios of 2.25 for a 60-month term, 0.69 per doubling of income, 1.17 per 10 points of DTI, 1.26 per $10k of loan amount, 0.80 per 20 FICO points and 1.17 per recent inquiry. Adding LendingClub's grade or interest rate improves the fit (McFadden R² 0.0555 to 0.0634) but barely changes the DTI, income and loan amount effects. Accepted loans only: see the selection-bias discussion in [reports/phase5_statistical_analysis.md](reports/phase5_statistical_analysis.md).
 
-No predictive modeling results yet. Model performance metrics and dashboards will be added once those phases are complete and the numbers can be reproduced.
+### Phase 6: machine learning model development (verified)
+
+Models are tuned with chronological cross-validation on the training split and compared on the **validation split** (80,176 36-month loans issued 2015-01 to 2015-04, 15.04% default). "Independent" models do not use LendingClub's interest rate, sub-grade or installment.
+
+| Model (tuned, unweighted) | ROC-AUC, full | Log loss, full | ROC-AUC, independent |
+|---|---|---|---|
+| XGBoost (selected) | **0.7005** | **0.3910** | 0.6915 |
+| Random forest | 0.6919 | 0.3943 | 0.6797 |
+| Logistic regression | 0.6913 | 0.3952 | 0.6800 |
+| Decision tree | 0.6710 | 0.4008 | 0.6433 |
+| Dummy | 0.5000 | 0.4236 | |
+
+XGBoost's advantage over logistic regression is reliable but small (+0.0092 AUC, 95% interval 0.0075 to 0.0111). Class weighting and undersampling do not improve ranking and inflate predicted probabilities to 41–45% on average. Details: [reports/phase6_model_development.md](reports/phase6_model_development.md).
 
 ## Author
 

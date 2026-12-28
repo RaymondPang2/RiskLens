@@ -4,18 +4,18 @@ Guidance for working in the RiskLens repository (credit risk analytics and loan 
 
 ## Status
 
-Phases 1-5 are complete: setup, PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and EDA, statistical analysis and hypothesis testing. Phase 6 (machine learning models) is next. Work on one phase at a time, and do not start modelling before the user asks.
+Phases 1-6 are complete: setup, PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and EDA, statistical analysis and hypothesis testing, machine learning model development. Phase 7 (final test evaluation and SHAP explainability) is next. Work on one phase at a time, and do not start a phase before the user asks.
 
 ## Environment
 
 * Windows 11. Use the venv interpreter: `.venv/Scripts/python` (Python 3.12, package installed editable from `src/`).
 * PostgreSQL 17 on localhost, database `risklens`, role `risklens_app`. Credentials come from `.env` (never hard-code or print them). `risklens.config.get_engine()` returns the engine.
-* Data files are git-ignored: `data/raw/` (source CSV), `data/processed/{train,validation,test}.parquet`, `models/*.joblib`.
+* Data files are git-ignored: `data/raw/` (source CSV), `data/processed/{train,validation,test}.parquet`, everything in `models/` (Phase 6 pipelines in `models/phase6/`, `models/candidate_model*.joblib`). Small result tables in `reports/modeling/*.csv` are committed.
 
 ## Commands
 
 ```bash
-.venv/Scripts/python -m pytest -q                # 164 tests, ~1 min; integration tests need PostgreSQL
+.venv/Scripts/python -m pytest -q                # all tests, ~1.5 min; integration tests need PostgreSQL
 .venv/Scripts/ruff check src scripts tests       # must pass
 .venv/Scripts/python scripts/build_features.py   # Phase 3 datasets (~2 min)
 .venv/Scripts/python scripts/run_analytics.py    # rebuild analytics schema (~3 min) + run 20 queries
@@ -25,6 +25,10 @@ Phases 1-5 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 .venv/Scripts/jupyter nbconvert --to notebook --execute --inplace notebooks/04_sql_analytics_eda.ipynb
 .venv/Scripts/python scripts/run_statistics.py      # Phase 5 tests + logit on train only (~1.5 min), writes reports/statistics/
 .venv/Scripts/python scripts/make_phase5_notebook.py # then execute notebooks/05_statistical_analysis.ipynb (~2 min)
+.venv/Scripts/python scripts/train_models.py        # Phase 6: tune + train + compare + save (~80 min), writes reports/modeling/, models/
+.venv/Scripts/python scripts/train_models.py --reuse-params  # skip tuning, reuse reports/modeling/best_params.json
+.venv/Scripts/python scripts/train_models.py --quick # smoke run on 10% samples, writes logs/phase6_quick/ only
+.venv/Scripts/python scripts/make_phase6_notebook.py # then execute notebooks/06_model_training.ipynb (reads saved models)
 ```
 
 ## Architecture
@@ -32,13 +36,13 @@ Phases 1-5 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 * `raw` schema: `raw.loans` (2,260,668 loans × 151 columns, as published) plus ingestion audit tables. Never modified in place.
 * `analytics` schema (`sql/analytics/ddl/`): `loan_base` materialized view (standardized fields, bands, population flags), `dim_state`/`dim_purpose`/`dim_band`, `wilson_lower/upper()`, and `vw_*` reporting views for Power BI.
 * `sql/analytics/queries/NN_name.sql`: one read-only `SELECT` per file. Each header states the question, the population and the techniques used.
-* `src/risklens/`: `ingestion/` (Phase 2), `preprocessing/` and `features/` (Phase 3), `analytics/` (Phase 4: `sql.py` runner, `bands.py`, `metrics.py`, `validation.py`), `statistics/` (Phase 5: `descriptive.py`, `hypothesis.py` (tests return `TestResult`), `inference.py` (logit, odds ratios, VIF/GVIF), `research.py` (the seven questions, `run_all`)). `modeling/`, `evaluation/` and `explainability/` are empty placeholders for later phases.
+* `src/risklens/`: `ingestion/` (Phase 2), `preprocessing/` and `features/` (Phase 3), `analytics/` (Phase 4: `sql.py` runner, `bands.py`, `metrics.py`, `validation.py`), `statistics/` (Phase 5: `descriptive.py`, `hypothesis.py` (tests return `TestResult`), `inference.py` (logit, odds ratios, VIF/GVIF), `research.py` (the seven questions, `run_all`)). `modeling/` (Phase 6: `data.py` guarded loader and feature sets, `cv.py` chronological folds, `models.py` specs and pipelines, `imbalance.py`, `tuning.py`, `training.py`, `selection.py`, `persistence.py`, `experiments.py` the run plan), `evaluation/metrics.py` (shared PD metrics). `explainability/` is an empty placeholder for Phase 7.
 
 ## Rules that must not be broken
 
 * **Two populations.** Full portfolio (all loans) is for volume, pricing and exposure only. Default rates use only the **eligible mature cohort** (`loan_base.is_eligible`, or the Phase 3 datasets): current credit policy, full term + 6 months elapsed by the 2019-03 snapshot, final status known, consistent loan terms. That is 572,922 loans, with 36-month loans issued up to 2015-09 and 60-month up to 2013-09. Unresolved loans (Current, Late, Grace) are excluded, **never counted as non-defaults**. `default_flag` is NULL for them.
 * **Leakage.** Only origination-time fields may be model inputs. The 38 post-origination columns (payments, recoveries, `out_prncp`, last FICO, hardship, settlement and others) are never read by the feature pipeline; `src/risklens/features/registry.py` records a decision for every column, and tests enforce it. `out_prncp` appears in the analytics layer only to describe snapshot exposure.
-* **Test split is untouched** until final evaluation (Phase 7). EDA and any fitted step use `train.parquet` only. Splits are chronological by issue month (train to 2014-12, validation 2015-01 to 04, test 2015-05 to 09).
+* **Test split is untouched** until final evaluation (Phase 7). EDA and any fitted step use `train.parquet` only; Phase 6 model selection used `validation.parquet`. Modelling code reads splits only through `risklens.modeling.data.load_split`, which refuses `test`. Splits are chronological by issue month (train to 2014-12, validation 2015-01 to 04, test 2015-05 to 09).
 * `grade`, `sub_grade` and `int_rate` encode LendingClub's own risk model. `addr_state` and `zip_code` are excluded from models (fair-lending proxy risk).
 * **Reporting.** Quote only numbers produced by code in this repo, and verify every number in the text against the outputs before writing it. Describe segment differences as associations, never causes. State the population and denominator of every rate.
 
@@ -53,5 +57,10 @@ Phases 1-5 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 * Charts: static PNGs in `reports/figures/` (prefix `pN_`), using the validated palette in the notebook setup cell (blue `#257de0` = fully paid, orange `#f47230` = default) and percent axes that never round tick labels.
 * Phase 5 statistics read data only through `research.load_training_data` (refuses any file but `train.parquet`). New columns must be added to `ANALYSIS_COLUMNS`/`INFERENCE_SOURCE_COLUMNS`; a test checks them against the column registry.
 * Significance is not materiality: with ~380k loans everything is significant. Report effect sizes with CIs and the default-rate gap; "material" means Holm-significant and a gap of at least `MATERIAL_RATE_DIFF` (2 pp). Logit SEs are clustered by issue month; never put `grade` and `int_rate` in one model (GVIF ~15).
-* `reports/statistics/hypothesis_tests.md` is generated by `scripts/run_statistics.py`; never hand-edit it.
+* `reports/statistics/hypothesis_tests.md` is generated by `scripts/run_statistics.py`; never hand-edit it. Same for `reports/modeling/model_comparison.md` (`scripts/train_models.py`).
+* Phase 6 models are pipelines `preprocess` (Phase 3 `build_preprocessor`, refitted per CV fold) + `model`, taking the engineered parquet columns. Feature sets: `full` (Phase 3's 76) and `independent` (drops `int_rate`, `sub_grade_num`, `installment` and anything engineered from them, via `lendingclub_derived`). New model inputs must pass `check_feature_set`.
+* Imbalance: weighting/undersampling inflate PDs by construction; compare them on ROC-AUC, not log loss. Undersampling happens only inside `fit` (`UnderSampledClassifier`).
+* Threshold metrics use the rank threshold (riskiest train-default-rate share of *training* scores), never a cut-off tuned on validation. Candidate selection rules live in `modeling/selection.py`; do not change them after seeing results.
+* Tuning checkpoints each search in `models/phase6/tuning_checkpoints/`, keyed by a fingerprint of the inputs: rerun the same `train_models.py` command to resume an interrupted run.
+* sklearn 1.10 deprecates `LogisticRegression(C=...)`: use `alpha` (= 1/C).
 * Commits: one commit per phase, message `Phase N: ...`. Push to `origin main` only when asked.

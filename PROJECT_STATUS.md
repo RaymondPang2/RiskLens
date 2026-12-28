@@ -11,7 +11,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 3 | Data preprocessing and feature engineering | ✅ Complete |
 | 4 | Advanced SQL analytics and exploratory data analysis | ✅ Complete |
 | 5 | Statistical analysis and hypothesis testing | ✅ Complete |
-| 6 | Machine learning model development | ⏳ Not started |
+| 6 | Machine learning model development | ✅ Complete |
 | 7 | Model evaluation and SHAP explainability | ⏳ Not started |
 | 8 | Power BI dashboard | ⏳ Not started |
 | 9 | Streamlit prediction application | ⏳ Not started |
@@ -144,12 +144,31 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 - Univariate tests treat loans as independent; only the regression clusters by issue month.
 - The 2 pp materiality threshold and Cohen's labels are conventions.
 
-## Phase 6 – Machine Learning Model Development ⏳
+## Phase 6 – Machine Learning Model Development ✅
 
-- [ ] Baseline logistic regression
-- [ ] Tree-based models (Random Forest, XGBoost)
-- [ ] Class-imbalance handling and hyperparameter tuning
-- [ ] Reproducible training pipeline
+- [x] Guarded data access: modelling code reads train and validation only; `load_split` refuses the test split
+- [x] Baselines: dummy classifier and untuned logistic regression
+- [x] Logistic regression, decision tree, random forest and XGBoost, tuned by randomized search on three expanding-window chronological folds, each on the full and the independent feature set
+- [x] Class-imbalance experiments: none, class weighting and 1:1 undersampling for all four models
+- [x] 36-month-only training sensitivity for all four models and both feature sets
+- [x] Candidate selection by rules written before the results; paired bootstrap comparisons (500 resamples)
+- [x] Saved pipelines with SHA-256 hashes and metadata in `models/` (git-ignored); every one reloads and reproduces its reported validation metrics
+- [x] Outputs: `reports/modeling/`, `reports/phase6_model_development.md`, executed `notebooks/06_model_training.ipynb`, 8 figures `reports/figures/p6_*.png`
+- [x] Tests: 205 in total (41 new)
+
+**Key results** (validation split, 80,176 loans, 15.04% default)
+
+| Model | ROC-AUC full | ROC-AUC independent | Log loss full |
+|---|---|---|---|
+| XGBoost (selected) | 0.7005 | 0.6915 | 0.3910 |
+| Random forest | 0.6919 | 0.6797 | 0.3943 |
+| Logistic regression | 0.6913 | 0.6800 | 0.3952 |
+| Decision tree | 0.6710 | 0.6433 | 0.4008 |
+| Dummy | 0.5000 | | 0.4236 |
+
+**Run history.** The first full training run (2026-12-26) was cut off by a Windows shutdown during tuning and saved nothing. The complete run is from 2026-12-27. Tuning now checkpoints after each search.
+
+**Known limitations:** accepted loans only; validation holds four months of 36-month loans; searches of 8 to 20 draws; validation metrics are slightly optimistic for the selected model.
 
 ## Phase 7 – Model Evaluation and SHAP Explainability ⏳
 
@@ -187,3 +206,4 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 | 2026-12-21 | 3 | Target definition with maturity filter, cleaning, leakage registry, feature engineering, sklearn pipeline, chronological splits, reports, notebook, tests |
 | 2026-12-22 | 4 | Analytics schema and Power BI views, 20 SQL queries, SQL-vs-pandas validation, EDA notebook and figures, business metrics, findings report, tests |
 | 2026-12-23 | 5 | Statistics modules, 16 hypothesis tests for 7 research questions with effect sizes and Holm/BH correction, inferential logistic regression with clustered SEs and VIF, notebook, figures, report, tests |
+| 2026-12-27 | 6 | Modelling modules, chronological tuning of four model families on two feature sets, imbalance and 36-month experiments, candidate selection, saved pipelines, notebook, figures, report, tests |

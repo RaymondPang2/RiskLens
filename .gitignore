@@ -27,6 +27,8 @@ data/external/*
 !docs/*.csv
 # small aggregate SQL query results (Phase 4)
 !reports/analytics/*.csv
+# small Phase 6 tuning and validation-metric tables (no loan-level data)
+!reports/modeling/*.csv
 *.parquet
 *.zip
 
