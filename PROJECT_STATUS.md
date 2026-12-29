@@ -13,7 +13,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 5 | Statistical analysis and hypothesis testing | ✅ Complete |
 | 6 | Machine learning model development | ✅ Complete |
 | 7 | Model evaluation and SHAP explainability | ✅ Complete |
-| 8 | Power BI dashboard | ⏳ Not started |
+| 8 | Power BI dashboard | ✅ Complete |
 | 9 | Streamlit prediction application | ⏳ Not started |
 | 10 | Testing, documentation, and deployment | ⏳ Not started |
 
@@ -200,11 +200,22 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 - Accepted loans only, nine months of 2015, and inputs that encode LendingClub's past decisions. Fairness cannot be tested with these data.
 - The threshold uses assumed costs. No claim of regulatory compliance or production readiness.
 
-## Phase 8 – Power BI Dashboard ⏳
+## Phase 8 – Power BI Dashboard ✅
 
-- [ ] Portfolio KPIs and default-rate trends
-- [ ] Segment drill-downs
-- [ ] Model risk-score distribution
+- [x] Verify Phases 1-7: 243/243 tests pass, commits are on `origin/main`, and the frozen model reproduces every Phase 7 test metric exactly
+- [x] Star schema in SQL (`04_star_schema.sql`): two facts, shared dimensions, date dimension, new borrower bands
+- [x] Phase 7 results loaded into PostgreSQL after hash and metric checks (`scripts/load_dashboard_data.py`)
+- [x] Power BI project written as text (`dashboards/powerbi/RiskLens.pbip`): 20 tables, 24 relationships, 37 DAX measures, four pages, theme. It parses with Microsoft's model library and validates against Microsoft's report schemas
+- [x] Star schema checked against Phase 4, Phase 7 and pandas: 6 population rules and 24 checks pass (`reports/dashboard_validation.md`)
+- [x] DAX, data model and setup documentation; privacy and redistribution review
+- [x] Tests: 261 in total (18 new)
+- [x] Project opened in Power BI Desktop 2.161 and all 2,260,668 loans loaded
+- [x] DAX validated in the open model: all 37 measures are covered by 24 checks against Phase 4, Phase 7 and pandas; 24 relationships are active, many-to-one and single-direction, with 0 unmatched fact rows
+- [x] Interactions tested in Desktop: five slicers, slicer sync across the first three pages, cross-filtering, drill-down on four charts and tooltips. Filtered cards matched PostgreSQL
+- [x] All four pages reviewed; clipped, truncated and over-rounded labels fixed
+- [x] Dashboard screenshots added to the README
+
+**Open decision:** three real loans (without ids) appear in the Phase 7 waterfall charts. Decide on them before making the repository public ([review](docs/dashboard_data_model.md#privacy-and-redistribution-review)).
 
 ## Phase 9 – Streamlit Prediction Application ⏳
 

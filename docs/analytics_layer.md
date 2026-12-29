@@ -49,9 +49,10 @@ The eligible cohort is the Phase 3 modelling population, re-implemented in SQL. 
 | Script | Objects |
 |---|---|
 | `00_functions.sql` | `wilson_lower(k, n)`, `wilson_upper(k, n)`: 95% Wilson score interval for a proportion |
-| `01_reference_tables.sql` | `dim_state` (51 rows: state, Census region and division), `dim_purpose` (14 rows: label and group), `dim_band` (21 rows: income, DTI and loan amount bands) |
+| `01_reference_tables.sql` | `dim_state` (51 rows: state, Census region and division), `dim_purpose` (14 rows: label and group), `dim_band` (44 rows: income, DTI, loan amount, loan-to-income, utilization, delinquency and predicted PD bands) |
 | `02_loan_base.sql` | Materialized view `loan_base` and its indexes |
 | `03_powerbi_views.sql` | Reporting views (below) |
+| `04_star_schema.sql` | Star schema and `model_*` result tables for the dashboard (Phase 8, see [dashboard_data_model.md](dashboard_data_model.md)). The `model_*` tables survive a rebuild |
 
 ### `loan_base` columns
 
@@ -59,7 +60,7 @@ The eligible cohort is the Phase 3 modelling population, re-implemented in SQL. 
 |---|---|
 | Keys and dates | `id`, `issue_month`, `issue_year`, `issue_quarter` (`2015-Q3`), `maturity_month`, `snapshot_month`, `months_since_issue` |
 | Loan terms | `term_months` (36/60), `grade`, `sub_grade`, `loan_amnt`, `funded_amnt`, `int_rate_pct`, `installment` |
-| Borrower | `purpose`, `addr_state`, `home_ownership` (ANY/NONE become OTHER), `verification_status`, `application_type`, `annual_inc` (NULL if <= 0), `dti_pct` (NULL outside 0-100), `fico_score` (range midpoint) |
+| Borrower | `purpose`, `addr_state`, `home_ownership` (ANY/NONE become OTHER), `verification_status`, `application_type`, `annual_inc` (NULL if <= 0), `dti_pct` (NULL outside 0-100), `fico_score` (range midpoint), `loan_to_income_pct`, `revol_util_pct`, `delinq_2yrs` |
 | Bands | `income_band`, `dti_band`, `loan_amount_band` and their `*_order` sort keys (99 = Missing / invalid) |
 | Outcome | `loan_status` (raw), `outcome` (`default`, `fully_paid`, `unresolved`, `policy_excluded`) |
 | Population | `is_mature`, `terms_consistent`, `population_status` (first exclusion rule, or `eligible`), `is_eligible`, `default_flag` |
@@ -76,6 +77,10 @@ Fixed business conventions, chosen before looking at outcomes and defined once i
 | Income (USD) | <30k, 30-50k, 50-75k, 75-100k, 100-150k, 150k+ |
 | DTI (%) | 0-5, 5-10, 10-15, 15-20, 20-25, 25-30, 30-35, 35+ |
 | Loan amount (USD) | <5k, 5-10k, 10-15k, 15-20k, 20-25k, 25-30k, 30k+ |
+| Loan-to-income (%), Phase 8 | 0-10, 10-20, 20-30, 30-40, 40-50, 50+ |
+| Revolving utilization (%), Phase 8 | 0-20, 20-40, 40-60, 60-80, 80+ |
+| Delinquencies in 2 years, Phase 8 | None, 1, 2, 3+ |
+| Predicted PD (%), Phase 8 | 0-5, 5-10, 10-15, 15-20, 20-25, 25-30, 30-40, 40+ |
 
 ## Reporting views for Power BI (Phase 8)
 

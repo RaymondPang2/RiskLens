@@ -1,0 +1,25 @@
+/// Contract length.
+table Term
+
+	column 'Term Key'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: term_months
+
+	column Term
+		dataType: string
+		summarizeBy: none
+		sourceColumn: term
+		sortByColumn: 'Term Key'
+
+	partition Term = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "vw_pbi_dim_term"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"term_months", "term"})
+				in
+				    Columns

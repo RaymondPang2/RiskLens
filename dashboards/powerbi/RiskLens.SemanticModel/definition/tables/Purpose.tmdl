@@ -1,0 +1,37 @@
+/// Stated loan purpose.
+table Purpose
+
+	column 'Purpose Key'
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: purpose
+
+	column Purpose
+		dataType: string
+		summarizeBy: none
+		sourceColumn: purpose_label
+
+	column 'Purpose Group'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: purpose_group
+
+	hierarchy 'Loan Purpose'
+
+		level 'Purpose Group'
+			column: 'Purpose Group'
+
+		level Purpose
+			column: Purpose
+
+	partition Purpose = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "dim_purpose"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"purpose", "purpose_label", "purpose_group"})
+				in
+				    Columns

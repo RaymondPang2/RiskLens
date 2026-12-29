@@ -1,0 +1,38 @@
+/// LendingClub credit grade and sub-grade.
+table Grade
+
+	column 'Sub-Grade'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: sub_grade
+		sortByColumn: 'Sub-Grade Order'
+
+	column Grade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: grade
+
+	column 'Sub-Grade Order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sub_grade_order
+
+	hierarchy 'Credit Grade'
+
+		level Grade
+			column: Grade
+
+		level 'Sub-Grade'
+			column: 'Sub-Grade'
+
+	partition Grade = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "vw_pbi_dim_grade"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"sub_grade", "grade", "sub_grade_order"})
+				in
+				    Columns

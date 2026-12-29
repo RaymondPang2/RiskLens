@@ -1,0 +1,26 @@
+/// Fixed bands of loan amount as a share of annual income.
+table 'Loan-to-Income Band'
+
+	column 'Band Key'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: band_order
+
+	column 'Loan-to-Income Band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: band_label
+		sortByColumn: 'Band Key'
+
+	partition 'Loan-to-Income Band' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "vw_pbi_dim_band"]}[Data],
+				    Rows = Table.SelectRows(Data, each [band_type] = "loan_to_income"),
+				    Columns = Table.SelectColumns(Rows, {"band_order", "band_label"})
+				in
+				    Columns

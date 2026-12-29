@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table _Measures
+ref table Loans
+ref table 'Test Predictions'
+ref table Date
+ref table Grade
+ref table Purpose
+ref table State
+ref table Term
+ref table 'Income Band'
+ref table 'DTI Band'
+ref table 'Loan Amount Band'
+ref table 'Loan-to-Income Band'
+ref table 'Utilization Band'
+ref table 'Delinquency Band'
+ref table 'PD Band'
+ref table Population
+ref table 'Model Info'
+ref table 'Model Comparison'
+ref table 'Model Curves'
+ref table 'Feature Importance'

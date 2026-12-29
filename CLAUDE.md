@@ -4,7 +4,7 @@ Guidance for working in the RiskLens repository (credit risk analytics and loan 
 
 ## Status
 
-Phases 1-7 are complete: setup, PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and EDA, statistical analysis and hypothesis testing, machine learning model development, final test evaluation and SHAP explainability. Phase 8 (Power BI dashboard) is next. Work on one phase at a time, and do not start a phase before the user asks.
+Phases 1-8 are complete: setup, PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and EDA, statistical analysis and hypothesis testing, machine learning model development, final test evaluation and SHAP explainability, Power BI dashboard. Phase 9 (Streamlit) has not been started. Work on one phase at a time, and do not start a phase before the user asks.
 
 ## Environment
 
@@ -31,6 +31,9 @@ Phases 1-7 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 .venv/Scripts/python scripts/make_phase6_notebook.py # then execute notebooks/06_model_training.ipynb (reads saved models)
 .venv/Scripts/python scripts/evaluate_model.py      # Phase 7: freeze, test, explain (~4 min); --stage freeze|test|explain runs one (test and explain can run in parallel)
 .venv/Scripts/python scripts/make_phase7_notebook.py # then execute notebooks/07_model_evaluation_explainability.ipynb
+.venv/Scripts/python scripts/load_dashboard_data.py  # Phase 8: Phase 7 results -> analytics.model_* tables
+.venv/Scripts/python scripts/build_dashboard.py      # regenerate dashboards/powerbi/ and docs/dax_measures.md
+.venv/Scripts/python scripts/validate_dashboard.py   # star schema vs Phase 4/7 and pandas (~30 s); --dax also checks the model open in Desktop
 ```
 
 ## Architecture
@@ -38,7 +41,7 @@ Phases 1-7 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 * `raw` schema: `raw.loans` (2,260,668 loans × 151 columns, as published) plus ingestion audit tables. Never modified in place.
 * `analytics` schema (`sql/analytics/ddl/`): `loan_base` materialized view (standardized fields, bands, population flags), `dim_state`/`dim_purpose`/`dim_band`, `wilson_lower/upper()`, and `vw_*` reporting views for Power BI.
 * `sql/analytics/queries/NN_name.sql`: one read-only `SELECT` per file. Each header states the question, the population and the techniques used.
-* `src/risklens/`: `ingestion/` (Phase 2), `preprocessing/` and `features/` (Phase 3), `analytics/` (Phase 4: `sql.py` runner, `bands.py`, `metrics.py`, `validation.py`), `statistics/` (Phase 5: `descriptive.py`, `hypothesis.py` (tests return `TestResult`), `inference.py` (logit, odds ratios, VIF/GVIF), `research.py` (the seven questions, `run_all`)). `modeling/` (Phase 6: `data.py` guarded loader and feature sets, `cv.py` chronological folds, `models.py` specs and pipelines, `imbalance.py`, `tuning.py`, `training.py`, `selection.py`, `persistence.py`, `experiments.py` the run plan), `evaluation/` (Phase 7: `metrics.py` shared PD metrics, `bootstrap.py`, `calibration.py` with `CalibratedPipeline`, `thresholds.py`, `holdout.py` frozen decisions and the only test loader, `segments.py`, `plots.py`), `explainability/` (`shap_values.py`, `importance.py`, `plots.py`).
+* `src/risklens/`: `ingestion/` (Phase 2), `preprocessing/` and `features/` (Phase 3), `analytics/` (Phase 4: `sql.py` runner, `bands.py`, `metrics.py`, `validation.py`), `statistics/` (Phase 5: `descriptive.py`, `hypothesis.py` (tests return `TestResult`), `inference.py` (logit, odds ratios, VIF/GVIF), `research.py` (the seven questions, `run_all`)). `modeling/` (Phase 6: `data.py` guarded loader and feature sets, `cv.py` chronological folds, `models.py` specs and pipelines, `imbalance.py`, `tuning.py`, `training.py`, `selection.py`, `persistence.py`, `experiments.py` the run plan), `evaluation/` (Phase 7: `metrics.py` shared PD metrics, `bootstrap.py`, `calibration.py` with `CalibratedPipeline`, `thresholds.py`, `holdout.py` frozen decisions and the only test loader, `segments.py`, `plots.py`), `explainability/` (`shap_values.py`, `importance.py`, `plots.py`), `dashboard/` (Phase 8: `measures.py` every DAX measure, `semantic_model.py` TMDL, `report.py` pages and theme, `model_results.py` loader, `validation.py`).
 
 ## Rules that must not be broken
 
@@ -69,4 +72,6 @@ Phases 1-7 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 * PSI in `drift_psi.csv`: use `psi_recorded_*` for real shifts. `psi_*` counts missing as a bin and exceeds 1 for bureau fields not collected before 2012.
 * shap silently subsamples a background to 100 rows: pass `shap.maskers.Independent(bg, max_samples=len(bg))`.
 * sklearn 1.10 deprecates `LogisticRegression(C=...)`: use `alpha` (= 1/C).
+* The Power BI files and `docs/dax_measures.md` are generated: edit `src/risklens/dashboard/`, then run `build_dashboard.py` with Desktop closed. A test compares the files with the generator, and saving in Desktop rewrites them. After a layout change, check every page in Desktop and replace the `reports/figures/p8_*.png` screenshots. A new measure needs a check in `dashboard/validation.py` (a test enforces it).
+* Never commit or share a `.pbix` or the `.pbi/` cache: both embed loan rows. The `model_*` tables in `analytics` are not dropped by a rebuild; every other object is.
 * Commits: one commit per phase, message `Phase N: ...`. Push to `origin main` only when asked.

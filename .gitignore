@@ -54,7 +54,9 @@ logs/
 .coverage
 htmlcov/
 
-# ---------- Power BI temp/backup files ----------
+# ---------- Power BI: a .pbix and the .pbi cache embed loan-level data ----------
+*.pbix
+**/.pbi/
 dashboards/powerbi/*.pbix.bak
 ~$*
 

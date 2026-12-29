@@ -1,0 +1,36 @@
+/// Why a loan may or may not enter a default rate.
+table Population
+
+	column 'Population Key'
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: population_status
+
+	column 'Population Order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: population_order
+
+	column Population
+		dataType: string
+		summarizeBy: none
+		sourceColumn: population
+		sortByColumn: 'Population Order'
+
+	column 'Is Mature Cohort'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_mature_cohort
+
+	partition Population = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "vw_pbi_dim_population"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"population_status", "population_order", "population", "is_mature_cohort"})
+				in
+				    Columns

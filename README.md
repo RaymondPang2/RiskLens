@@ -105,6 +105,7 @@ RiskLens/
 │   ├── modeling/            #   guarded data loading, chronological CV, tuning, training, selection
 │   ├── evaluation/          #   metrics, calibration, thresholds, segments, guarded test access
 │   ├── explainability/      #   SHAP values, importance comparison, plots
+│   ├── dashboard/           #   Power BI project generator, DAX measures, data loader, validation
 │   ├── utils/               #   shared helpers
 │   └── config.py            #   environment-based settings
 ├── tests/                   # pytest test suite
@@ -125,9 +126,29 @@ RiskLens/
 | 5 | Statistical analysis and hypothesis testing | ✅ Complete |
 | 6 | Machine learning model development | ✅ Complete |
 | 7 | Model evaluation and SHAP explainability | ✅ Complete |
-| 8 | Power BI dashboard | ⏳ Not started |
+| 8 | Power BI dashboard | ✅ Complete |
 | 9 | Streamlit prediction application | ⏳ Not started |
 | 10 | Testing, documentation, and deployment | ⏳ Not started |
+
+## Dashboard
+
+A four-page Power BI report on a star schema with 37 documented DAX measures. Volume and exposure use the full portfolio, default rates use only loans whose outcome is final, and model results use only the held-out test split. Every measure was compared with the verified SQL, pandas and Phase 7 results ([validation report](reports/dashboard_validation.md)).
+
+**Executive Overview**
+
+![Executive Overview: 2,260,668 loans, $34.0bn originated, 14.6% observed default rate](reports/figures/p8_01_executive_overview.png)
+
+**Credit Risk Analysis**
+
+![Credit Risk Analysis: default rates by grade, income, debt-to-income, issue year, term and purpose](reports/figures/p8_02_credit_risk_analysis.png)
+
+**Borrower Risk Segmentation**
+
+![Borrower Risk Segmentation: borrower bands, and predicted versus observed default by risk band](reports/figures/p8_03_borrower_risk_segmentation.png)
+
+**Machine Learning Performance**
+
+![Machine Learning Performance: ROC-AUC 0.7082, curves, SHAP importance, model comparison and limitations](reports/figures/p8_04_model_performance.png)
 
 ## Getting Started
 
@@ -217,6 +238,16 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/07_model_evaluatio
 ```
 
 Performance: [reports/phase7_model_evaluation.md](reports/phase7_model_evaluation.md) · Explainability: [reports/phase7_explainability.md](reports/phase7_explainability.md) · Model card: [docs/model_card.md](docs/model_card.md) · Notebook: [notebooks/07_model_evaluation_explainability.ipynb](notebooks/07_model_evaluation_explainability.ipynb)
+
+### Power BI dashboard
+
+```bash
+python scripts/load_dashboard_data.py  # copy the verified Phase 7 results into PostgreSQL
+python scripts/build_dashboard.py      # regenerate the Power BI project (optional)
+python scripts/validate_dashboard.py   # star schema vs Phase 4, Phase 7 and pandas (add --dax for the open dashboard)
+```
+
+Setup: [dashboards/powerbi/README.md](dashboards/powerbi/README.md) · Data model: [docs/dashboard_data_model.md](docs/dashboard_data_model.md) · Measures: [docs/dax_measures.md](docs/dax_measures.md) · Validation: [reports/dashboard_validation.md](reports/dashboard_validation.md)
 
 ### Run the tests
 

@@ -1,0 +1,239 @@
+/// Every measure of the report. Definitions: docs/dax_measures.md.
+table _Measures
+
+	/// Number of loans issued. Loans has one row per loan, checked in SQL. Population: Full portfolio (all loans). Denominator: None (count or total).
+	measure 'Total Loans' = COUNTROWS ( 'Loans' )
+		formatString: #,0
+		displayFolder: 1 Portfolio
+
+	/// Dollars lent at origination. Not the balance still owed. Population: Full portfolio (all loans). Denominator: None (count or total).
+	measure 'Total Originated Principal' = SUM ( 'Loans'[Loan Amount] )
+		formatString: \$#,0
+		displayFolder: 1 Portfolio
+
+	/// Mean loan size. Population: Full portfolio (all loans). Denominator: All loans in the selection.
+	measure 'Average Loan Amount' = DIVIDE ( [Total Originated Principal], [Total Loans] )
+		formatString: \$#,0
+		displayFolder: 1 Portfolio
+
+	/// Mean contractual rate, each loan counted equally. Population: Full portfolio (all loans). Denominator: All loans in the selection.
+	measure 'Average Interest Rate' = AVERAGE ( 'Loans'[Interest Rate] )
+		formatString: 0.00%
+		displayFolder: 1 Portfolio
+
+	/// Mean rate per dollar lent. Population: Full portfolio (all loans). Denominator: Originated principal in the selection.
+	measure 'Amount-Weighted Interest Rate' =
+			DIVIDE (
+			    SUMX ( 'Loans', 'Loans'[Loan Amount] * 'Loans'[Interest Rate] ),
+			    [Total Originated Principal]
+			)
+		formatString: 0.00%
+		displayFolder: 1 Portfolio
+
+	/// Mean debt-to-income ratio, excluding the new loan. Population: Full portfolio (all loans). Denominator: Loans with a valid DTI (0-100%); others are blank and skipped.
+	measure 'Average DTI' = AVERAGE ( 'Loans'[DTI] )
+		formatString: 0.00%
+		displayFolder: 1 Portfolio
+
+	/// Balance still owed at the 2019-03 snapshot. Current exposure, not lending volume. Population: Full portfolio (all loans). Denominator: None (count or total).
+	measure 'Outstanding Principal at Snapshot' = SUM ( 'Loans'[Outstanding Principal] )
+		formatString: \$#,0
+		displayFolder: 1 Portfolio
+
+	/// Loans still current, in grace or late at the snapshot. Never counted as repaid. Population: Full portfolio (all loans). Denominator: None (count or total).
+	measure 'Unresolved Loans' = CALCULATE ( [Total Loans], 'Loans'[Outcome] = "unresolved" )
+		formatString: #,0
+		displayFolder: 1 Portfolio
+
+	/// Share of originated principal held by each segment of a chart. Population: Full portfolio (all loans). Denominator: Originated principal of everything selected by slicers and filters.
+	measure 'Portfolio Concentration %' =
+			DIVIDE (
+			    [Total Originated Principal],
+			    CALCULATE ( [Total Originated Principal], ALLSELECTED () )
+			)
+		formatString: 0.0%
+		displayFolder: 1 Portfolio
+
+	/// Number of different issue months. Guards the growth measure against partial years. Population: Full portfolio (all loans). Denominator: None (count or total).
+	measure 'Months With Originations' = DISTINCTCOUNT ( 'Loans'[Issue Date] )
+		formatString: #,0
+		displayFolder: 1 Portfolio
+
+	/// Originated principal in the same period one year earlier. Population: Full portfolio (all loans). Denominator: None (count or total).
+	measure 'Originated Principal, Prior Year' = CALCULATE ( [Total Originated Principal], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0
+		displayFolder: 1 Portfolio
+
+	/// Growth in originated principal on the year before. Blank when several years are selected or the two periods cover different numbers of months (2008 against the seven months of 2007). Population: Full portfolio (all loans). Denominator: Originated principal in the same period one year earlier.
+	measure 'YoY Origination Growth' =
+			VAR PriorMonths =
+			    CALCULATE ( [Months With Originations], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			VAR Prior = [Originated Principal, Prior Year]
+			RETURN
+			    IF (
+			        HASONEVALUE ( 'Date'[Year] ) && PriorMonths = [Months With Originations],
+			        DIVIDE ( [Total Originated Principal] - Prior, Prior )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Portfolio
+
+	/// Loans whose full term plus 6 months has passed and whose final outcome is known. Population: Mature cohort (final outcome known). Denominator: None (count or total).
+	measure 'Mature-Cohort Loans' = CALCULATE ( [Total Loans], FILTER ( 'Population', 'Population'[Is Mature Cohort] ) )
+		formatString: #,0
+		displayFolder: 2 Observed default
+
+	/// Mature loans that ended Charged Off or Default. Population: Mature cohort (final outcome known). Denominator: None (count or total).
+	measure 'Observed Defaults' = CALCULATE ( SUM ( 'Loans'[Default Flag] ), FILTER ( 'Population', 'Population'[Is Mature Cohort] ) )
+		formatString: #,0
+		displayFolder: 2 Observed default
+
+	/// Lifetime default rate by count. Blank where no loan has matured. Population: Mature cohort (final outcome known). Denominator: Mature-cohort loans only; unresolved loans are in neither part.
+	measure 'Observed Default Rate' = DIVIDE ( [Observed Defaults], [Mature-Cohort Loans] )
+		formatString: 0.0%
+		displayFolder: 2 Observed default
+
+	/// Lower end of the 95% Wilson interval of the observed default rate. Population: Mature cohort (final outcome known). Denominator: Mature-cohort loans.
+	measure 'Default Rate CI Low' =
+			VAR n = [Mature-Cohort Loans]
+			VAR p = [Observed Default Rate]
+			VAR z = 1.959964
+			RETURN
+			    IF ( n > 0,
+			        DIVIDE ( p + z * z / ( 2 * n )
+			            - z * SQRT ( p * ( 1 - p ) / n + z * z / ( 4 * n * n ) ), 1 + z * z / n )
+			    )
+		formatString: 0.0%
+		displayFolder: 2 Observed default
+
+	/// Upper end of the 95% Wilson interval of the observed default rate. Population: Mature cohort (final outcome known). Denominator: Mature-cohort loans.
+	measure 'Default Rate CI High' =
+			VAR n = [Mature-Cohort Loans]
+			VAR p = [Observed Default Rate]
+			VAR z = 1.959964
+			RETURN
+			    IF ( n > 0,
+			        DIVIDE ( p + z * z / ( 2 * n )
+			            + z * SQRT ( p * ( 1 - p ) / n + z * z / ( 4 * n * n ) ), 1 + z * z / n )
+			    )
+		formatString: 0.0%
+		displayFolder: 2 Observed default
+
+	/// How much of the selection has a known final outcome. Population: Full portfolio (all loans). Denominator: All loans in the selection.
+	measure 'Mature Share of Loans' = DIVIDE ( [Mature-Cohort Loans], [Total Loans] )
+		formatString: 0.0%
+		displayFolder: 2 Observed default
+
+	/// A segment's share of mature loans. Population: Mature cohort (final outcome known). Denominator: All selected mature-cohort loans.
+	measure 'Share of Mature Loans' = DIVIDE ( [Mature-Cohort Loans], CALCULATE ( [Mature-Cohort Loans], ALLSELECTED () ) )
+		formatString: 0.0%
+		displayFolder: 2 Observed default
+
+	/// A segment's share of defaults. Above its share of mature loans means risk is concentrated there. Population: Mature cohort (final outcome known). Denominator: All selected observed defaults.
+	measure 'Share of Defaults' = DIVIDE ( [Observed Defaults], CALCULATE ( [Observed Defaults], ALLSELECTED () ) )
+		formatString: 0.0%
+		displayFolder: 2 Observed default
+
+	/// Loans scored in the one final evaluation. Population: Phase 7 test split. Denominator: None (count or total).
+	measure 'Scored Test Loans' = COUNTROWS ( 'Test Predictions' )
+		formatString: #,0
+		displayFolder: 3 Model predictions
+
+	/// Mean calibrated probability of default. Population: Phase 7 test split. Denominator: Scored test loans.
+	measure 'Average Predicted PD' = AVERAGE ( 'Test Predictions'[Predicted PD] )
+		formatString: 0.00%
+		displayFolder: 3 Model predictions
+
+	/// Observed default rate of the scored loans. All of them have a final outcome. Population: Phase 7 test split. Denominator: Scored test loans.
+	measure 'Observed Default Rate (Test)' = DIVIDE ( SUM ( 'Test Predictions'[Default Flag] ), [Scored Test Loans] )
+		formatString: 0.00%
+		displayFolder: 3 Model predictions
+
+	/// Calibration gap in percentage points. Negative means default was under-predicted. Population: Phase 7 test split. Denominator: Scored test loans (both rates).
+	measure 'Predicted Minus Observed' =
+			IF (
+			    [Scored Test Loans] > 0,
+			    [Average Predicted PD] - [Observed Default Rate (Test)]
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 3 Model predictions
+
+	/// The threshold frozen in Phase 7. It rests on assumed costs and is not a lending rule. Population: Phase 7 test split (stored result). Denominator: None (constant).
+	measure 'Illustrative PD Threshold' = MAX ( 'Model Info'[PD Threshold] )
+		formatString: 0.0%
+		displayFolder: 3 Model predictions
+
+	/// Scored loans with a PD at or above the illustrative threshold. Population: Phase 7 test split. Denominator: None (count or total).
+	measure 'High-Risk Loans' =
+			VAR Threshold = [Illustrative PD Threshold]
+			RETURN
+			    CALCULATE (
+			        [Scored Test Loans],
+			        FILTER ( 'Test Predictions', 'Test Predictions'[Predicted PD] >= Threshold )
+			    )
+		formatString: #,0
+		displayFolder: 3 Model predictions
+
+	/// Share of scored loans flagged. Population: Phase 7 test split. Denominator: Scored test loans.
+	measure 'High-Risk Share' = DIVIDE ( [High-Risk Loans], [Scored Test Loans] )
+		formatString: 0.0%
+		displayFolder: 3 Model predictions
+
+	/// Flagged loans that defaulted. Population: Phase 7 test split. Denominator: None (count or total).
+	measure 'True Positives' = CALCULATE ( [High-Risk Loans], 'Test Predictions'[Default Flag] = 1 )
+		formatString: #,0
+		displayFolder: 4 Model performance
+
+	/// Flagged loans that were repaid. Population: Phase 7 test split. Denominator: None (count or total).
+	measure 'False Positives' = CALCULATE ( [High-Risk Loans], 'Test Predictions'[Default Flag] = 0 )
+		formatString: #,0
+		displayFolder: 4 Model performance
+
+	/// Share of flagged loans that defaulted. Population: Phase 7 test split. Denominator: Flagged test loans.
+	measure Precision = DIVIDE ( [True Positives], [High-Risk Loans] )
+		formatString: 0.0%
+		displayFolder: 4 Model performance
+
+	/// Share of defaults that were flagged. Population: Phase 7 test split. Denominator: Test loans that defaulted.
+	measure Recall = DIVIDE ( [True Positives], SUM ( 'Test Predictions'[Default Flag] ) )
+		formatString: 0.0%
+		displayFolder: 4 Model performance
+
+	/// Harmonic mean of precision and recall. Population: Phase 7 test split. Denominator: Precision plus recall.
+	measure 'F1-Score' = DIVIDE ( 2 * [Precision] * [Recall], [Precision] + [Recall] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+
+	/// Chance that a random defaulter scores above a random repaid loan. Loaded from Phase 7; it does not react to slicers. Population: Phase 7 test split (stored result). Denominator: None (stored result).
+	measure 'Test ROC-AUC' = MAX ( 'Model Info'[ROC-AUC] )
+		formatString: 0.0000
+		displayFolder: 4 Model performance
+
+	/// Average precision. The no-skill level is the default rate. Loaded from Phase 7. Population: Phase 7 test split (stored result). Denominator: None (stored result).
+	measure 'Test PR-AUC' = MAX ( 'Model Info'[PR-AUC] )
+		formatString: 0.0000
+		displayFolder: 4 Model performance
+
+	/// Mean squared error of the PD; lower is better. Loaded from Phase 7. Population: Phase 7 test split (stored result). Denominator: None (stored result).
+	measure 'Test Brier Score' = MAX ( 'Model Info'[Brier Score] )
+		formatString: 0.0000
+		displayFolder: 4 Model performance
+
+	/// Height of the ROC, precision-recall or calibration curve at one point. Population: Phase 7 test split (stored result). Denominator: One stored point per series and x.
+	measure 'Curve Value' = AVERAGE ( 'Model Curves'[Y] )
+		formatString: 0.000
+		displayFolder: 5 Chart helpers
+
+	/// Average size of a feature's effect on the log-odds, before calibration. Population: 20,000 validation loans (Phase 7). Denominator: Stored average per loan.
+	measure 'Mean Absolute SHAP' = SUM ( 'Feature Importance'[Mean Absolute SHAP] )
+		formatString: 0.000
+		displayFolder: 5 Chart helpers
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})

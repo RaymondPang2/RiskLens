@@ -99,7 +99,9 @@ COMMENT ON TABLE dim_purpose IS 'Loan purpose labels and groups (all 14 values i
 -- ---------------------------------------------------------------------------
 DROP TABLE IF EXISTS dim_band CASCADE;
 CREATE TABLE dim_band (
-    band_type    TEXT    NOT NULL CHECK (band_type IN ('income', 'dti', 'loan_amount')),
+    band_type    TEXT    NOT NULL CHECK (band_type IN (
+                     'income', 'dti', 'loan_amount',
+                     'loan_to_income', 'revol_util', 'delinq_2yrs', 'predicted_pd')),
     band_order   INTEGER NOT NULL,
     band_label   TEXT    NOT NULL,
     lower_bound  NUMERIC NOT NULL,
@@ -128,6 +130,29 @@ INSERT INTO dim_band (band_type, band_order, band_label, lower_bound, upper_boun
     ('loan_amount', 4, '$15k-20k',    15000, 20000),
     ('loan_amount', 5, '$20k-25k',    20000, 25000),
     ('loan_amount', 6, '$25k-30k',    25000, 30000),
-    ('loan_amount', 7, '$30k+',       30000, NULL);
+    ('loan_amount', 7, '$30k+',       30000, NULL),
+    ('loan_to_income', 1, '0-10%',    0,  10),
+    ('loan_to_income', 2, '10-20%',   10, 20),
+    ('loan_to_income', 3, '20-30%',   20, 30),
+    ('loan_to_income', 4, '30-40%',   30, 40),
+    ('loan_to_income', 5, '40-50%',   40, 50),
+    ('loan_to_income', 6, '50%+',     50, NULL),
+    ('revol_util',  1, '0-20%',       0,  20),
+    ('revol_util',  2, '20-40%',      20, 40),
+    ('revol_util',  3, '40-60%',      40, 60),
+    ('revol_util',  4, '60-80%',      60, 80),
+    ('revol_util',  5, '80%+',        80, NULL),
+    ('delinq_2yrs', 1, 'None',        0, 1),
+    ('delinq_2yrs', 2, '1',           1, 2),
+    ('delinq_2yrs', 3, '2',           2, 3),
+    ('delinq_2yrs', 4, '3+',          3, NULL),
+    ('predicted_pd', 1, '0-5%',       0,  5),
+    ('predicted_pd', 2, '5-10%',      5,  10),
+    ('predicted_pd', 3, '10-15%',     10, 15),
+    ('predicted_pd', 4, '15-20%',     15, 20),
+    ('predicted_pd', 5, '20-25%',     20, 25),
+    ('predicted_pd', 6, '25-30%',     25, 30),
+    ('predicted_pd', 7, '30-40%',     30, 40),
+    ('predicted_pd', 8, '40%+',       40, NULL);
 COMMENT ON TABLE dim_band IS
-    'Fixed segmentation bands (income USD, DTI percent, loan amount USD); [lower, upper).';
+    'Fixed segmentation bands (USD, percent or count; see bands.py); [lower, upper).';

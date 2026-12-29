@@ -1,0 +1,41 @@
+/// One row: frozen final model and its Phase 7 test metrics.
+table 'Model Info'
+
+	column Model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_label
+
+	column 'PD Threshold'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: pd_threshold
+
+	column 'ROC-AUC'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: roc_auc
+
+	column 'PR-AUC'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: pr_auc
+
+	column 'Brier Score'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: brier
+
+	partition 'Model Info' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "model_info"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"model_label", "pd_threshold", "roc_auc", "pr_auc", "brier"})
+				in
+				    Columns

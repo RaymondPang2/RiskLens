@@ -12,6 +12,7 @@ import json
 import logging
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import pandas as pd
@@ -119,13 +120,14 @@ def main() -> None:
     engine = config.get_engine()
     t0 = time.perf_counter()
 
-    log.info("reading raw columns for the independent Python calculation")
-    raw, snapshot = read_raw(engine, config.RAW_SCHEMA)
-    lb = derive(raw, snapshot)
-    py = python_results(lb)
-
-    log.info("running SQL queries")
-    sql = {name: run_query(engine, name) for name in list_queries() if name in COMPARISONS}
+    log.info("running SQL queries alongside the independent Python calculation")
+    names = [name for name in list_queries() if name in COMPARISONS]
+    with ThreadPoolExecutor(max_workers=4) as pool:  # read-only and independent of pandas
+        futures = {n: pool.submit(run_query, engine, n) for n in names}
+        raw, snapshot = read_raw(engine, config.RAW_SCHEMA)
+        lb = derive(raw, snapshot)
+        py = python_results(lb)
+        sql = {n: f.result() for n, f in futures.items()}
 
     checks = []
     for name in COMPARISONS:

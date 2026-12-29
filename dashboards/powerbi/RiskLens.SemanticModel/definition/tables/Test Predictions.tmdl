@@ -1,0 +1,107 @@
+/// Fact: the 114,159 loans of the Phase 7 test split with their frozen predicted PD. Separate from Loans so that model results never mix with the portfolio.
+table 'Test Predictions'
+
+	column 'Issue Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: issue_date
+
+	column 'Sub-Grade Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: sub_grade
+
+	column 'Purpose Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: purpose
+
+	column 'State Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column 'Term Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: term_months
+
+	column 'Income Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: income_band_order
+
+	column 'DTI Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: dti_band_order
+
+	column 'Loan Amount Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: loan_amount_band_order
+
+	column 'Loan-to-Income Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: loan_to_income_band_order
+
+	column 'Utilization Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: revol_util_band_order
+
+	column 'Delinquency Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: delinq_band_order
+
+	column 'PD Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: pd_band_order
+
+	column 'Predicted PD'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: predicted_pd
+
+	column 'Default Flag'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: default_flag
+
+	column 'Actual Outcome'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: actual_outcome
+
+	column 'Model Flag'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_flag
+
+	partition 'Test Predictions' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "vw_pbi_fact_test_score"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"issue_date", "sub_grade", "purpose", "state_code", "term_months", "income_band_order", "dti_band_order", "loan_amount_band_order", "loan_to_income_band_order", "revol_util_band_order", "delinq_band_order", "pd_band_order", "predicted_pd", "default_flag", "actual_outcome", "model_flag"})
+				in
+				    Columns

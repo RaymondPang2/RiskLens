@@ -1,0 +1,95 @@
+relationship 'Loans to Date'
+	fromColumn: Loans.'Issue Date'
+	toColumn: Date.Date
+
+relationship 'Loans to Grade'
+	fromColumn: Loans.'Sub-Grade Key'
+	toColumn: Grade.'Sub-Grade'
+
+relationship 'Loans to Purpose'
+	fromColumn: Loans.'Purpose Key'
+	toColumn: Purpose.'Purpose Key'
+
+relationship 'Loans to State'
+	fromColumn: Loans.'State Key'
+	toColumn: State.'State Key'
+
+relationship 'Loans to Term'
+	fromColumn: Loans.'Term Key'
+	toColumn: Term.'Term Key'
+
+relationship 'Loans to Income Band'
+	fromColumn: Loans.'Income Band Key'
+	toColumn: 'Income Band'.'Band Key'
+
+relationship 'Loans to DTI Band'
+	fromColumn: Loans.'DTI Band Key'
+	toColumn: 'DTI Band'.'Band Key'
+
+relationship 'Loans to Loan Amount Band'
+	fromColumn: Loans.'Loan Amount Band Key'
+	toColumn: 'Loan Amount Band'.'Band Key'
+
+relationship 'Loans to Loan-to-Income Band'
+	fromColumn: Loans.'Loan-to-Income Band Key'
+	toColumn: 'Loan-to-Income Band'.'Band Key'
+
+relationship 'Loans to Utilization Band'
+	fromColumn: Loans.'Utilization Band Key'
+	toColumn: 'Utilization Band'.'Band Key'
+
+relationship 'Loans to Delinquency Band'
+	fromColumn: Loans.'Delinquency Band Key'
+	toColumn: 'Delinquency Band'.'Band Key'
+
+relationship 'Test Predictions to Date'
+	fromColumn: 'Test Predictions'.'Issue Date'
+	toColumn: Date.Date
+
+relationship 'Test Predictions to Grade'
+	fromColumn: 'Test Predictions'.'Sub-Grade Key'
+	toColumn: Grade.'Sub-Grade'
+
+relationship 'Test Predictions to Purpose'
+	fromColumn: 'Test Predictions'.'Purpose Key'
+	toColumn: Purpose.'Purpose Key'
+
+relationship 'Test Predictions to State'
+	fromColumn: 'Test Predictions'.'State Key'
+	toColumn: State.'State Key'
+
+relationship 'Test Predictions to Term'
+	fromColumn: 'Test Predictions'.'Term Key'
+	toColumn: Term.'Term Key'
+
+relationship 'Test Predictions to Income Band'
+	fromColumn: 'Test Predictions'.'Income Band Key'
+	toColumn: 'Income Band'.'Band Key'
+
+relationship 'Test Predictions to DTI Band'
+	fromColumn: 'Test Predictions'.'DTI Band Key'
+	toColumn: 'DTI Band'.'Band Key'
+
+relationship 'Test Predictions to Loan Amount Band'
+	fromColumn: 'Test Predictions'.'Loan Amount Band Key'
+	toColumn: 'Loan Amount Band'.'Band Key'
+
+relationship 'Test Predictions to Loan-to-Income Band'
+	fromColumn: 'Test Predictions'.'Loan-to-Income Band Key'
+	toColumn: 'Loan-to-Income Band'.'Band Key'
+
+relationship 'Test Predictions to Utilization Band'
+	fromColumn: 'Test Predictions'.'Utilization Band Key'
+	toColumn: 'Utilization Band'.'Band Key'
+
+relationship 'Test Predictions to Delinquency Band'
+	fromColumn: 'Test Predictions'.'Delinquency Band Key'
+	toColumn: 'Delinquency Band'.'Band Key'
+
+relationship 'Loans to Population'
+	fromColumn: Loans.'Population Key'
+	toColumn: Population.'Population Key'
+
+relationship 'Test Predictions to PD Band'
+	fromColumn: 'Test Predictions'.'PD Band Key'
+	toColumn: 'PD Band'.'Band Key'

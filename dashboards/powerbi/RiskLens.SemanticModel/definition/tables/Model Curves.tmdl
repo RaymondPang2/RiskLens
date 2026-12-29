@@ -1,0 +1,42 @@
+/// ROC, precision-recall and calibration points (test split).
+table 'Model Curves'
+
+	column Curve
+		dataType: string
+		summarizeBy: none
+		sourceColumn: curve
+
+	column Series
+		dataType: string
+		summarizeBy: none
+		sourceColumn: series
+		sortByColumn: 'Series Order'
+
+	column 'Series Order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: series_order
+
+	column X
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: x
+
+	column Y
+		dataType: double
+		isHidden
+		formatString: 0.000
+		summarizeBy: none
+		sourceColumn: y
+
+	partition 'Model Curves' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "model_curve"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"curve", "series", "series_order", "x", "y"})
+				in
+				    Columns

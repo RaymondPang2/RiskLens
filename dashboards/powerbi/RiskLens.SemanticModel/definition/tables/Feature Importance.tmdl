@@ -1,0 +1,31 @@
+/// Global SHAP importance per model input.
+table 'Feature Importance'
+
+	column 'Importance Rank'
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: importance_rank
+
+	column Feature
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature_label
+		sortByColumn: 'Importance Rank'
+
+	column 'Mean Absolute SHAP'
+		dataType: double
+		isHidden
+		formatString: 0.000
+		summarizeBy: none
+		sourceColumn: mean_abs_shap
+
+	partition 'Feature Importance' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "model_feature_importance"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"importance_rank", "feature_label", "mean_abs_shap"})
+				in
+				    Columns

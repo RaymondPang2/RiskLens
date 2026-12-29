@@ -1,0 +1,61 @@
+/// Phase 7 comparison models.
+table 'Model Comparison'
+
+	column 'Model Order'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: model_order
+
+	column Model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_label
+		sortByColumn: 'Model Order'
+
+	column 'Validation ROC-AUC'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: validation_roc_auc
+
+	column 'Test ROC-AUC'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: test_roc_auc
+
+	column 'Test PR-AUC'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: test_pr_auc
+
+	column KS
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: test_ks
+
+	column 'Log Loss'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: test_log_loss
+
+	column 'Brier Score'
+		dataType: double
+		formatString: 0.0000
+		summarizeBy: none
+		sourceColumn: test_brier
+
+	partition 'Model Comparison' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "model_comparison"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"model_order", "model_label", "validation_roc_auc", "test_roc_auc", "test_pr_auc", "test_ks", "test_log_loss", "test_brier"})
+				in
+				    Columns

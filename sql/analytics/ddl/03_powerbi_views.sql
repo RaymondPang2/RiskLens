@@ -52,7 +52,10 @@ SELECT
     lb.default_flag,
     lb.out_prncp,
     lb.months_since_issue,
-    lb.maturity_month
+    lb.maturity_month,
+    lb.loan_to_income_band_order,
+    lb.revol_util_band_order,
+    lb.delinq_band_order
 FROM loan_base AS lb
 LEFT JOIN dim_purpose AS p ON p.purpose = lb.purpose
 LEFT JOIN dim_state   AS s ON s.state_code = lb.addr_state;

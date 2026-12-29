@@ -1,0 +1,5 @@
+expression PostgresServer = "localhost:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression PostgresDatabase = "risklens" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression AnalyticsSchema = "analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

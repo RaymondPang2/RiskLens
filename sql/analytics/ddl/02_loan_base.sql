@@ -47,6 +47,10 @@ typed AS (
         CASE WHEN l.annual_inc > 0 THEN l.annual_inc END        AS annual_inc,
         CASE WHEN l.dti BETWEEN 0 AND 100 THEN l.dti END         AS dti_pct,
         (l.fico_range_low + l.fico_range_high) / 2.0           AS fico_score,
+        CASE WHEN l.annual_inc > 0 THEN 100 * l.loan_amnt / l.annual_inc END
+                                                               AS loan_to_income_pct,
+        CASE WHEN l.revol_util >= 0 THEN l.revol_util END       AS revol_util_pct,
+        l.delinq_2yrs,
         l.loan_status,
         CASE
             WHEN l.loan_status IN ('Charged Off', 'Default')   THEN 'default'
@@ -105,12 +109,18 @@ SELECT
     f.annual_inc,
     f.dti_pct,
     f.fico_score,
+    f.loan_to_income_pct,
+    f.revol_util_pct,
+    f.delinq_2yrs,
     COALESCE(bi.band_label, 'Missing / invalid') AS income_band,
     COALESCE(bi.band_order, 99)                  AS income_band_order,
     COALESCE(bd.band_label, 'Missing / invalid') AS dti_band,
     COALESCE(bd.band_order, 99)                  AS dti_band_order,
     COALESCE(ba.band_label, 'Missing / invalid') AS loan_amount_band,
     COALESCE(ba.band_order, 99)                  AS loan_amount_band_order,
+    COALESCE(bl.band_order, 99)                  AS loan_to_income_band_order,
+    COALESCE(bu.band_order, 99)                  AS revol_util_band_order,
+    COALESCE(bq.band_order, 99)                  AS delinq_band_order,
     f.loan_status,
     f.outcome,
     f.out_prncp,
@@ -144,7 +154,19 @@ LEFT JOIN dim_band AS bd
 LEFT JOIN dim_band AS ba
        ON ba.band_type = 'loan_amount'
       AND f.loan_amnt >= ba.lower_bound
-      AND (ba.upper_bound IS NULL OR f.loan_amnt < ba.upper_bound);
+      AND (ba.upper_bound IS NULL OR f.loan_amnt < ba.upper_bound)
+LEFT JOIN dim_band AS bl
+       ON bl.band_type = 'loan_to_income'
+      AND f.loan_to_income_pct >= bl.lower_bound
+      AND (bl.upper_bound IS NULL OR f.loan_to_income_pct < bl.upper_bound)
+LEFT JOIN dim_band AS bu
+       ON bu.band_type = 'revol_util'
+      AND f.revol_util_pct >= bu.lower_bound
+      AND (bu.upper_bound IS NULL OR f.revol_util_pct < bu.upper_bound)
+LEFT JOIN dim_band AS bq
+       ON bq.band_type = 'delinq_2yrs'
+      AND f.delinq_2yrs >= bq.lower_bound
+      AND (bq.upper_bound IS NULL OR f.delinq_2yrs < bq.upper_bound);
 
 CREATE UNIQUE INDEX loan_base_id_uidx      ON loan_base (id);
 CREATE INDEX        loan_base_issue_idx    ON loan_base (issue_month);

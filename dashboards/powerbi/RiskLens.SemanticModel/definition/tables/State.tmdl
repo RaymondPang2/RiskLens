@@ -1,0 +1,36 @@
+/// US state and Census region.
+table State
+
+	column 'State Key'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column State
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column 'Census Region'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: census_region
+
+	hierarchy Geography
+
+		level 'Census Region'
+			column: 'Census Region'
+
+		level State
+			column: State
+
+	partition State = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "dim_state"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"state_code", "state_name", "census_region"})
+				in
+				    Columns

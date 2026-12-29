@@ -1,0 +1,121 @@
+/// Fact: full historical portfolio, one row per loan. Default Flag is blank unless the loan is in the mature cohort.
+table Loans
+
+	column 'Issue Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: issue_date
+
+	column 'Sub-Grade Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: sub_grade
+
+	column 'Purpose Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: purpose
+
+	column 'State Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column 'Term Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: term_months
+
+	column 'Income Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: income_band_order
+
+	column 'DTI Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: dti_band_order
+
+	column 'Loan Amount Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: loan_amount_band_order
+
+	column 'Loan-to-Income Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: loan_to_income_band_order
+
+	column 'Utilization Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: revol_util_band_order
+
+	column 'Delinquency Band Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: delinq_band_order
+
+	column 'Population Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: population_status
+
+	column Outcome
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: outcome
+
+	column 'Loan Amount'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: loan_amount
+
+	column 'Interest Rate'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: interest_rate
+
+	column DTI
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: dti
+
+	column 'Outstanding Principal'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: outstanding_principal
+
+	column 'Default Flag'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: default_flag
+
+	partition Loans = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PostgresServer, PostgresDatabase),
+				    Data = Source{[Schema = AnalyticsSchema, Item = "vw_pbi_fact_loan"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"issue_date", "sub_grade", "purpose", "state_code", "term_months", "income_band_order", "dti_band_order", "loan_amount_band_order", "loan_to_income_band_order", "revol_util_band_order", "delinq_band_order", "population_status", "outcome", "loan_amount", "interest_rate", "dti", "outstanding_principal", "default_flag"})
+				in
+				    Columns

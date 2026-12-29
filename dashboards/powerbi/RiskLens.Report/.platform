@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "RiskLens"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "34372f0c-53a8-47da-8bfe-825cccbb4199"
+  }
+}

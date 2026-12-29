@@ -42,7 +42,7 @@ def test_bands_are_contiguous_and_ordered(band_type):
 def test_sql_dim_band_matches_python_bands():
     """The SQL reference table must define exactly the Python bands."""
     sql = (DDL_DIR / "01_reference_tables.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"\('(income|dti|loan_amount)',\s*(\d+),\s*'([^']+)',\s*(\d+),\s*(\d+|NULL)\)",
+    rows = re.findall(r"\('([a-z_0-9]+)',\s*(\d+),\s*'([^']+)',\s*(\d+),\s*(\d+|NULL)\)",
                       sql)
     sql_bands = {(t, int(o), label, float(lo), None if hi == "NULL" else float(hi))
                  for t, o, label, lo, hi in rows}

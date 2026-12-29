@@ -1,0 +1,250 @@
+{
+  "name": "RiskLens",
+  "dataColors": [
+    "#257de0",
+    "#f47230",
+    "#12355b",
+    "#8a94a3",
+    "#7fb2ee",
+    "#f9b48f",
+    "#4f6f95",
+    "#c3cad4"
+  ],
+  "background": "#ffffff",
+  "foreground": "#1c2733",
+  "tableAccent": "#257de0",
+  "good": "#257de0",
+  "neutral": "#8a94a3",
+  "bad": "#f47230",
+  "maximum": "#257de0",
+  "center": "#dfe4ea",
+  "minimum": "#dbe9fb",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1c2733",
+      "fontSize": 12
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#5b6675",
+      "fontSize": 10
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1c2733",
+      "fontSize": 24
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1c2733",
+      "fontSize": 11
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#ffffff"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#dfe4ea"
+              }
+            },
+            "radius": 6
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontSize": 12,
+            "bold": false,
+            "titleWrap": true,
+            "fontColor": {
+              "solid": {
+                "color": "#1c2733"
+              }
+            }
+          }
+        ],
+        "subTitle": [
+          {
+            "fontSize": 9,
+            "titleWrap": true,
+            "fontColor": {
+              "solid": {
+                "color": "#5b6675"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineShow": false,
+            "fontSize": 9
+          }
+        ],
+        "valueAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineShow": true,
+            "fontSize": 9,
+            "gridlineColor": {
+              "solid": {
+                "color": "#edf0f4"
+              }
+            }
+          }
+        ],
+        "labels": [
+          {
+            "fontSize": 9,
+            "color": {
+              "solid": {
+                "color": "#1c2733"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "categoryLabels": [
+          {
+            "show": false
+          }
+        ],
+        "labels": [
+          {
+            "fontSize": 24,
+            "color": {
+              "solid": {
+                "color": "#1c2733"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "values": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "total": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "subTotals": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "grandTotal": [
+          {
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "values": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "total": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "subTotals": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "grandTotal": [
+          {
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "lineStyles": [
+          {
+            "strokeWidth": 2
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#f3f5f8"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
