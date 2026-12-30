@@ -17,7 +17,7 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 markers = [
     "integration: needs a reachable PostgreSQL (skipped otherwise)",
-    "real_results: checks results from real loans, which the public copy leaves out (skipped there)",
+    "real_results: checks results from real loans, which Git does not hold (skipped there)",
 ]
 
 [tool.ruff]

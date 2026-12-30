@@ -24,23 +24,25 @@ data/external/*
 !data/**/.gitkeep
 *.csv
 *.csv.gz
-!docs/*.csv
-# small aggregate SQL query results (Phase 4)
-!reports/analytics/*.csv
-# small Phase 6 tuning and validation-metric tables (no loan-level data)
-!reports/modeling/*.csv
-# small Phase 7 evaluation and SHAP tables (aggregates, and three invented borrowers)
-!reports/evaluation/*.csv
-!reports/explainability/*.csv
-# two Phase 5 result tables shown in the Streamlit app (aggregates only)
-!reports/statistics/hypothesis_tests.csv
-!reports/statistics/logit_odds_ratios.csv
-# aggregate tables of the Streamlit app (groups of at least 10 loans)
-!app/data/*.csv
 # synthetic demo: invented loans only (Phase 10)
 !demo/**/*.csv
 *.parquet
 *.zip
+
+# ---------- Built from real loans: kept locally, see docs/privacy_licensing_review.md ----------
+app/data/
+notebooks/*.ipynb
+reports/*
+!reports/figures/
+reports/figures/*
+!reports/figures/p7_04_*.png
+!reports/figures/p8_*.png
+!reports/figures/p10_*.png
+docs/data_dictionary.*
+docs/feature_dictionary.*
+docs/business_metrics.md
+# private study notes
+docs/interview_prep.md
 
 # ---------- Model artifacts ----------
 models/*

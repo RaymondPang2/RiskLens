@@ -19,7 +19,6 @@ if TYPE_CHECKING:  # scikit-learn, XGBoost and SHAP load slowly: only the pages 
 
 log = logging.getLogger(__name__)
 REPO_URL = "https://github.com/RaymondPang2/RiskLens"
-SHOWCASE_URL = "https://github.com/RaymondPang2/RiskLens-Showcase"
 DISCLAIMER = ("Educational project on historical LendingClub loans (2007-2018). Not a lending "
               "decision system, and not advice.")
 DEMO_DISCLAIMER = ("Educational demo on invented loans. Not a lending decision system, and not "
@@ -179,14 +178,7 @@ def tagline() -> str:
         return "Credit risk analytics and default prediction."
 
 
-def repo_url() -> str:
-    try:
-        return say(REPO_URL, SHOWCASE_URL)
-    except ArtifactError:
-        return REPO_URL
-
-
 def docs(*entries: tuple[str, str]) -> list[str]:
     """Repository links to the documents that this copy of the project contains."""
-    return [f"[{label}]({repo_url()}/blob/main/{path})" for path, label in entries
+    return [f"[{label}]({REPO_URL}/blob/main/{path})" for path, label in entries
             if (config.PROJECT_ROOT / path).exists()]

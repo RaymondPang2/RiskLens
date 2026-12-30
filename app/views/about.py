@@ -7,10 +7,9 @@ from risklens.webapp import data, ui
 DOCS = (
     ("README.md", "Project overview"), ("docs/architecture.md", "Architecture"),
     ("docs/methodology.md", "Methodology"), ("docs/model_card.md", "Model card"),
-    ("reports/phase7_model_evaluation.md", "Model evaluation report"),
-    ("reports/phase5_statistical_analysis.md", "Statistical analysis report"),
     ("docs/preprocessing.md", "Preprocessing decisions"),
-    ("docs/data_source.md", "Data source and licence"),
+    ("docs/data_source.md", "Data source"),
+    ("docs/privacy_licensing_review.md", "Privacy and data rights"),
     ("docs/streamlit_app.md", "How this app works"))
 STEPS = [
     ("Download", "Kaggle archive, checked by size and SHA-256"),
@@ -80,7 +79,7 @@ def body() -> None:
             "| Quality | pytest, Ruff, Git |")
         st.header("Source and documents")
         st.markdown("\n".join(f"- {x}" for x in (
-            f"[GitHub repository]({ui.repo_url()})", *ui.docs(*DOCS))))
+            f"[GitHub repository]({ui.REPO_URL})", *ui.docs(*DOCS))))
 
     with tab_data:
         st.header("Dataset")

@@ -37,5 +37,5 @@ navigation = st.navigation(PAGES)
 st.logo(str(Path(__file__).with_name("logo.svg")), size="large")
 with st.sidebar:
     st.caption(ui.tagline())
-    st.markdown(f"[Source code]({ui.repo_url()})")
+    st.markdown(f"[Source code]({ui.REPO_URL})")
 navigation.run()

@@ -87,7 +87,7 @@ Fixed business conventions, chosen before looking at outcomes and defined once i
 | View | Grain | Population | Main columns |
 |---|---|---|---|
 | `vw_loan_fact` | Loan | Full (with `is_eligible`) | All `loan_base` fields plus purpose label/group, state name, Census region/division |
-| `vw_portfolio_kpis` | One row | Full + eligible | Headline KPIs (see [business_metrics.md](business_metrics.md)) |
+| `vw_portfolio_kpis` | One row | Full + eligible | Headline KPIs (see [metric_definitions.md](metric_definitions.md)) |
 | `vw_monthly_originations` | Issue month × term × grade | Full | Loans, amount, average amount, rate, DTI; `int_rate_x_amount` for weighted averages; eligible loans and defaults |
 | `vw_vintage_performance` | Issue year × term × grade | Full + eligible | Originated, immature, unresolved and eligible loans; default rate with 95% CI; `vintage_maturity` (mature / partially mature / immature) |
 | `vw_loan_segments` | Loan × dimension | Full | Unpivoted segment membership for 10 dimensions (`CROSS JOIN LATERAL`) |
@@ -129,7 +129,7 @@ Each file is one read-only `SELECT`. Its header states the business question, th
 
 ## Validation
 
-`scripts/validate_analytics.py` recomputes the outputs of 18 queries in pandas without using any SQL from this layer. It also checks that the SQL eligible ids equal those selected by the Phase 3 Python functions. See [reports/analytics_validation.md](../reports/analytics_validation.md). The integration tests (`tests/test_analytics_sql.py`) run every query on synthetic loans with hand-known outcomes.
+`scripts/validate_analytics.py` recomputes the outputs of 18 queries in pandas without using any SQL from this layer. It also checks that the SQL eligible ids equal those selected by the Phase 3 Python functions. See reports/analytics_validation.md. The integration tests (`tests/test_analytics_sql.py`) run every query on synthetic loans with hand-known outcomes.
 
 ## Performance notes
 

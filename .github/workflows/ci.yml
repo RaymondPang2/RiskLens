@@ -40,6 +40,7 @@ jobs:
             app/requirements.txt
       # the app's pins come first, so the models load with the versions they were saved with
       - run: pip install -r app/requirements.txt -r requirements.txt -e .
+      - run: python scripts/check_release.py
       - run: pytest -q -rs
 
   app:

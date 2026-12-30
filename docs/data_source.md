@@ -52,7 +52,7 @@ Or download it manually from the dataset page and place `accepted_2007_to_2018Q4
 
 ## Known characteristics of the file
 
-See [reports/data_profile.md](../reports/data_profile.md) for the full profile. In short:
+See reports/data_profile.md for the full profile. In short:
 
 * 2,260,701 data rows, of which 2,260,668 are loans and 33 are summary footer lines from LendingClub's original quarterly files.
 * 151 columns. `member_id` is empty in this release.

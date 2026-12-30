@@ -1,6 +1,6 @@
 # Streamlit App
 
-An interactive view of the RiskLens results for people without PostgreSQL or Power BI. It runs locally and has not been deployed.
+An interactive view of the RiskLens results for people without PostgreSQL or Power BI. The public version runs on invented loans; the same code shows the real results on the author's computer, where those files are kept.
 
 ## Run it
 
@@ -14,7 +14,7 @@ Open http://localhost:8501. `--server.address localhost` keeps the app off your 
 
 For the app alone, `pip install -r app/requirements.txt` on Python 3.12 is enough. It pins the versions the models were saved with and contains no database driver.
 
-The prediction page and the fictional examples on the Explainable AI page need two git-ignored files:
+With the real results, the prediction page and the fictional examples also need two local files:
 
 | File | Used for |
 |---|---|
@@ -38,7 +38,7 @@ Their SHA-256 must match `reports/evaluation/frozen_decisions.json`, otherwise t
 
 * `app/streamlit_app.py` sets up navigation; `app/views/` has one file per page.
 * `src/risklens/webapp/` holds the logic, which can be tested without Streamlit pages: `borrower.py` (inputs), `scoring.py` (model and SHAP), `data.py` (tables), `charts.py`, `ui.py`.
-* Results come from the committed files in `reports/` and from `app/data/`. Tables and models are cached, so each file is read once per server.
+* Results come from files in `reports/` and `app/data/`, or from their synthetic counterparts in `demo/`. Tables and models are cached, so each file is read once per server.
 * The 2.26 million loans are never loaded. Portfolio filters work on a table of 1,300 pre-aggregated groups.
 
 Rebuild `app/data/` after a change in Phases 3 to 7. This needs PostgreSQL and the Phase 3 datasets:
@@ -78,7 +78,7 @@ The 23 that remain have recorded payments that the standard formula does not giv
 
 ## Synthetic demo
 
-The public copy of the project has no real tables or models. There the app reads `demo/`, which has the same layout and is built by `python scripts/build_demo.py` from invented loans. To see it in this repository:
+This repository has no real tables or models ([why](privacy_licensing_review.md)). After a fresh clone the app reads `demo/`, which has the same layout and is built by `python scripts/build_demo.py` from invented loans. To choose it when the real tables are present too:
 
 ```powershell
 $env:RISKLENS_APP_ROOT = "demo"; streamlit run app/streamlit_app.py --server.address localhost
@@ -86,4 +86,4 @@ $env:RISKLENS_APP_ROOT = "demo"; streamlit run app/streamlit_app.py --server.add
 
 The demo tables carry a `synthetic` flag. When it is set, every page shows a banner and the texts change to match. The generator (`src/risklens/demo/generate.py`) uses hand-picked round numbers and never reads real loans. The only real figures in the demo are the 11 summary results in `demo/real_results.json`, shown on the About page.
 
-Release decisions: [privacy_licensing_review.md](privacy_licensing_review.md). Hosting: [deployment.md](deployment.md).
+Hosting: [deployment.md](deployment.md).

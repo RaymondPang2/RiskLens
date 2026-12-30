@@ -4,13 +4,13 @@ Guidance for working in the RiskLens repository (credit risk analytics and loan 
 
 ## Status
 
-Phases 1-9 are complete, and so is the local part of Phase 10 (tests, CI workflow, documentation, synthetic demo). Not done: publishing the showcase and deploying the app. **This repository is public on GitHub** (the owner chose to leave it so for now). Do not push, publish, deploy, change its visibility or rewrite its history without the owner's explicit approval. Findings and open decisions: [docs/privacy_licensing_review.md](docs/privacy_licensing_review.md).
+Phases 1-9 are complete, and so is Phase 10 except for the app deployment (see PROJECT_STATUS.md). **This repository is public.** Restricted files (detailed real-data tables, notebooks, most charts, dictionaries, `docs/interview_prep.md`) exist only on the owner's computer and are git-ignored: [docs/privacy_licensing_review.md](docs/privacy_licensing_review.md). Run `scripts/check_release.py` before every push. Never force-add an ignored file, and never rewrite history, push or change visibility without the owner's explicit approval.
 
 ## Environment
 
 * Windows 11. Use the venv interpreter: `.venv/Scripts/python` (Python 3.12, package installed editable from `src/`).
 * PostgreSQL 17 on localhost, database `risklens`, role `risklens_app`. Credentials come from `.env` (never hard-code or print them). `risklens.config.get_engine()` returns the engine.
-* Data files are git-ignored: `data/raw/` (source CSV), `data/processed/{train,validation,test}.parquet`, everything in `models/` (Phase 6 pipelines in `models/phase6/`, `models/candidate_model*.joblib`; Phase 7 `models/final_model.joblib`, `models/phase7/` predictions). Small result tables in `reports/{modeling,evaluation,explainability}/*.csv` are committed.
+* Data files are git-ignored: `data/raw/` (source CSV), `data/processed/{train,validation,test}.parquet`, everything in `models/` (Phase 6 pipelines in `models/phase6/`, `models/candidate_model*.joblib`; Phase 7 `models/final_model.joblib`, `models/phase7/` predictions). Result tables, reports and notebooks are git-ignored too, so back them up: Git no longer does.
 
 ## Commands
 
@@ -38,7 +38,7 @@ Phases 1-9 are complete, and so is the local part of Phase 10 (tests, CI workflo
 .venv/Scripts/python -m streamlit run app/streamlit_app.py --server.address localhost  # from the repository root
 .venv/Scripts/python scripts/build_demo.py           # Phase 10: synthetic demo in demo/ (~40 s, no database or real data)
 .venv/Scripts/python scripts/smoke_test_app.py       # server health + all six pages; RISKLENS_APP_ROOT=demo for the public version
-.venv/Scripts/python scripts/export_showcase.py ../RiskLens-Showcase  # copy the publishable files and scan them; publishes nothing
+.venv/Scripts/python scripts/check_release.py        # only cleared files in Git; --history checks every commit
 ```
 
 ## Architecture
@@ -88,6 +88,6 @@ Phases 1-9 are complete, and so is the local part of Phase 10 (tests, CI workflo
 * `demo/` is generated. Its distributions are hand-picked: never fit or tune them to real data. The only real figures there are the summaries in `demo/real_results.json`.
 * `monthly_payment` rounds **up** to the cent, as LendingClub did.
 * `webapp/ui.py` imports scoring (xgboost, shap) on demand to keep the first page fast. Do not move it to the top.
-* CI and the showcase have no database, data, models or real results. Tests that need them must skip: `@pytest.mark.real_results` for checks of real results, `needs_models` for models.
-* `validate_dashboard.py` without `--dax` rewrites `reports/dashboard_validation.md` without its DAX section: restore the file afterwards.
+* CI and a fresh clone have no database, data, models or real results. Tests that need them must skip: `@pytest.mark.real_results` for checks of real results, `needs_models` for models.
+* `validate_dashboard.py` without `--dax` rewrites `reports/dashboard_validation.md` without its DAX section: copy the file first; Git does not track it.
 * Commits: one commit per phase, message `Phase N: ...`. Push to `origin main` only when asked.

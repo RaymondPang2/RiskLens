@@ -4,7 +4,7 @@ Turns `raw.loans` (PostgreSQL) into leakage-free, chronologically split, model-r
 
 Code: `src/risklens/preprocessing/` (target, extraction, cleaning, splitting, pipeline, build) and `src/risklens/features/` (column registry, engineering, screening). Entry point: `scripts/build_features.py`.
 
-Generated outputs: [reports/data_quality_report.md](../reports/data_quality_report.md) (all counts) · [docs/feature_dictionary.md](feature_dictionary.md) (every feature and every source-column decision) · [notebooks/03_preprocessing_feature_engineering.ipynb](../notebooks/03_preprocessing_feature_engineering.ipynb) (walkthrough with charts).
+Generated outputs: reports/data_quality_report.md (all counts) · docs/feature_dictionary.md (every feature and every source-column decision) · notebooks/03_preprocessing_feature_engineering.ipynb (walkthrough with charts).
 
 ## Reproduction
 

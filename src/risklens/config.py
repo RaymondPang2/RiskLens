@@ -32,7 +32,7 @@ LOG_DIR = PROJECT_ROOT / "logs"
 def _app_root() -> Path:
     """Where the Streamlit app finds its tables and models.
 
-    The repository root holds the results on real data. The public showcase does not ship them, so
+    The repository root holds the results on real data. The public repository does not hold them, so
     there the app falls back to ``demo/``: the same layout, built from synthetic loans only.
     """
     if chosen := os.getenv("RISKLENS_APP_ROOT"):

@@ -80,4 +80,4 @@ One row per pipeline execution: source file and SHA-256, chunk size, status (`ru
 
 Source rows that failed validation. Primary key `(source_sha256, source_row_number)`, so reruns update `last_run_id` instead of adding duplicates. Each row stores the list of reasons and the original non-empty values as `JSONB`.
 
-See [data_dictionary.md](data_dictionary.md) for every column's description, type, missingness and leakage risk.
+See data_dictionary.md for every column's description, type, missingness and leakage risk.

@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: prepared, not deployed.** The app is not public until the owner approves [the release review](privacy_licensing_review.md).
+**Status: not deployed yet.**
 
 ## Choice: Streamlit Community Cloud
 
@@ -31,17 +31,15 @@ A free host has a much slower CPU, so expect longer first loads there.
 
 ## What gets deployed
 
-The public showcase repository, never this one. It has no real result tables and no real model, so the app uses `demo/`: invented loans, two small demo models and a banner on every page. There are no secrets to configure, and no database.
+This repository. It holds no real result tables and no real model, so the app uses `demo/`: invented loans, two small demo models and a banner on every page. There are no secrets to configure, and no database.
 
-Hosted apps from a public repository get their packages from `app/requirements.txt`, which sits beside the entry file and pins the versions the demo models were saved with.
+The host installs `app/requirements.txt`, which sits beside the entry file and pins the versions the demo models were saved with.
 
-## Steps, after approval
+## Steps
 
-1. Run `python scripts/export_showcase.py ../RiskLens-Showcase`. It copies allowlisted files only and stops if it finds restricted material.
-2. Publish that folder as `RaymondPang2/RiskLens-Showcase`, and wait for its CI to pass.
-3. Sign in at <https://share.streamlit.io> with GitHub. **Create app**, then choose the repository, branch `main` and file `app/streamlit_app.py`.
-4. Under **Advanced settings**, choose **Python 3.12**. The default can be newer, and the pinned packages were tested on 3.12.
-5. Open the public address in a private window without signing in. Check all six pages, the filters and the three borrower profiles.
-6. Add the address to both READMEs.
+1. Sign in at <https://share.streamlit.io> with GitHub and choose **Create app**.
+2. Repository `RaymondPang2/RiskLens`, branch `main`, main file `app/streamlit_app.py`.
+3. Under **Advanced settings**, choose **Python 3.12**. The default can be newer, and the pinned packages were tested on 3.12.
+4. Open the public address in a private window without signing in. Check all six pages, the filters and the three borrower profiles.
 
 To run on Render instead: build command `pip install -r app/requirements.txt`, start command `streamlit run app/streamlit_app.py --server.port $PORT --server.address 0.0.0.0`, with `PYTHON_VERSION` set to a 3.12 release.

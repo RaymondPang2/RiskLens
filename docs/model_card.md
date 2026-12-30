@@ -7,7 +7,7 @@
 | Data | LendingClub accepted loans, public Kaggle dataset ([source and licence](data_source.md)) |
 | Status | Educational project. Not validated for, or intended for, real lending decisions |
 | Decisions frozen | 2026-12-27, before the test split was read |
-| Details | [Performance](../reports/phase7_model_evaluation.md) · [Explainability](../reports/phase7_explainability.md) · [Model development](../reports/phase6_model_development.md) |
+| Details | Performance · Explainability · Model development |
 
 ## Intended use
 
@@ -83,4 +83,4 @@ python scripts/train_models.py      # Phase 6 models
 python scripts/evaluate_model.py    # freeze, test and explain
 ```
 
-The database and Phase 3 datasets must be built first (see the README). Random seed 42. The frozen decisions are locked to the evaluated model files: if retraining gives different files, for example under other package versions, the evaluation script stops instead of overwriting these results. Model files are not committed. Their SHA-256 hashes are in [`frozen_decisions.json`](../reports/evaluation/frozen_decisions.json).
+The database and Phase 3 datasets must be built first (see the README). Random seed 42. The frozen decisions are locked to the evaluated model files: if retraining gives different files, for example under other package versions, the evaluation script stops instead of overwriting these results. Model files are not committed. Their SHA-256 hashes are in `frozen_decisions.json`.

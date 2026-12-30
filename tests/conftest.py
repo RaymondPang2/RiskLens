@@ -18,7 +18,7 @@ from risklens import config
 from risklens.db import apply_schema_scripts, drop_schema
 from risklens.ingestion.schema import COLUMN_SPEC
 
-#: The public showcase leaves out the results computed from real loans.
+#: The public repository leaves out the results computed from real loans.
 HAS_REAL_RESULTS = (config.PROJECT_ROOT / "reports/evaluation/test_metrics.csv").exists()
 
 

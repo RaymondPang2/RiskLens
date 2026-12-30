@@ -85,7 +85,7 @@ Windows 11, 15.9 GB RAM, PostgreSQL 17.12 with default settings:
 | 1 (initial load) | 2,260,701 | 2,260,668 | 0 | 33 | 735.4 s (12.3 min) |
 | 2 (rerun, idempotency check) | 2,260,701 | 0 | 2,260,668 | 33 (same rows, not duplicated) | 679.8 s (11.3 min) |
 
-Profiling the file (`scripts/profile_data.py`) took 202 s. Validation results: [reports/ingestion_validation.md](../reports/ingestion_validation.md).
+Profiling the file (`scripts/profile_data.py`) took 202 s. Validation results: reports/ingestion_validation.md.
 
 Throughput in run 1 fell from about 6,200 to about 3,100 rows/s as the table grew past ~1.5 GB. That is consistent with index maintenance on a table larger than PostgreSQL's default `shared_buffers` (128 MB). Possible optimizations, not needed at this data size: create secondary indexes after the initial load, or raise `shared_buffers` / `max_wal_size`.
 
