@@ -14,35 +14,17 @@ from sklearn.metrics import precision_recall_curve, roc_curve
 from sqlalchemy import Engine, text
 
 from risklens import config
+from risklens.dashboard.labels import FEATURE_LABELS, FINAL, MODEL_LABELS
 from risklens.db import quote_ident
 from risklens.evaluation.holdout import EVALUATION_DIR, TEST_WINDOW, read_frozen, verify_artifacts
 from risklens.evaluation.metrics import full_metrics
 
 EXPLAINABILITY_DIR = config.PROJECT_ROOT / "reports" / "explainability"
 PREDICTIONS = config.MODEL_DIR / "phase7" / "test_predictions.parquet"
-FINAL = "final_model"
 
-#: Comparison models in display order: Phase 7 name -> dashboard label.
-MODEL_LABELS = {
-    FINAL: "XGBoost, calibrated (final)",
-    "logreg_baseline__full__all__none": "Logistic regression",
-    "candidate_model_independent": "XGBoost without grade and rate",
-    "logreg_baseline__independent__all__none": "Logistic regression without grade and rate",
-    "dummy__full__all__none": "No-skill baseline",
-}
 #: Models drawn as curves (three lines at most, so the chart stays readable).
 CURVE_MODELS = {FINAL: "Final model", "logreg_baseline__full__all__none": "Logistic regression"}
 NO_SKILL = "No skill"
-
-FEATURE_LABELS = {
-    "sub_grade_num": "LendingClub sub-grade", "acc_open_past_24mths": "Accounts opened, last 24 months",
-    "annual_inc": "Annual income", "int_rate": "Interest rate", "loan_to_income": "Loan-to-income ratio",
-    "dti_incl_loan": "Debt-to-income including loan", "home_ownership": "Home ownership",
-    "term_months": "Loan term", "fico_score": "FICO score",
-    "mo_sin_old_rev_tl_op": "Age of oldest revolving account",
-    "mths_since_recent_bc": "Months since newest bank card",
-    "emp_length_years": "Employment length", "loan_amnt": "Loan amount",
-}
 
 
 def _curve_frame(curve: str, series: str, order: int, x, y) -> pd.DataFrame:

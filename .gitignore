@@ -32,6 +32,11 @@ data/external/*
 # small Phase 7 evaluation and SHAP tables (aggregates, plus three illustrative loans without ids)
 !reports/evaluation/*.csv
 !reports/explainability/*.csv
+# two Phase 5 result tables shown in the Streamlit app (aggregates only)
+!reports/statistics/hypothesis_tests.csv
+!reports/statistics/logit_odds_ratios.csv
+# aggregate tables of the Streamlit app (groups of at least 10 loans)
+!app/data/*.csv
 *.parquet
 *.zip
 

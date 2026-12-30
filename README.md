@@ -2,7 +2,7 @@
 
 An end-to-end credit risk analytics platform that uses statistical analysis, machine learning, and business intelligence to predict loan defaults and evaluate portfolio risk.
 
-> **Project status:** 🚧 Phases 1–7 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, statistical analysis and hypothesis testing, machine learning model development, and final model evaluation with SHAP explainability. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
+> **Project status:** 🚧 Phases 1–9 of 10 are complete: project setup, data acquisition and PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and exploratory data analysis, statistical analysis and hypothesis testing, machine learning model development, final model evaluation with SHAP explainability, a Power BI dashboard, and a Streamlit app that runs locally. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for progress.
 
 ---
 
@@ -67,7 +67,7 @@ Column descriptions, types, missingness and leakage flags for all 151 fields: [d
 | Statistics | SciPy, statsmodels |
 | Machine learning | scikit-learn, XGBoost |
 | Explainability | SHAP |
-| Visualization | Matplotlib, Seaborn |
+| Visualization | Matplotlib, Seaborn, Plotly |
 | Business intelligence | Power BI |
 | Application | Streamlit |
 | Notebooks | Jupyter |
@@ -78,7 +78,7 @@ Column descriptions, types, missingness and leakage flags for all 151 fields: [d
 
 ```
 RiskLens/
-├── app/                     # Streamlit prediction app (Phase 9)
+├── app/                     # Streamlit app: pages, aggregate tables, pinned requirements
 ├── config/                  # Configuration files
 ├── dashboards/powerbi/      # Power BI report files (Phase 8)
 ├── data/                    # Local only, git-ignored
@@ -106,6 +106,7 @@ RiskLens/
 │   ├── evaluation/          #   metrics, calibration, thresholds, segments, guarded test access
 │   ├── explainability/      #   SHAP values, importance comparison, plots
 │   ├── dashboard/           #   Power BI project generator, DAX measures, data loader, validation
+│   ├── webapp/              #   Streamlit app logic: inputs, scoring, charts, aggregate builder
 │   ├── utils/               #   shared helpers
 │   └── config.py            #   environment-based settings
 ├── tests/                   # pytest test suite
@@ -127,7 +128,7 @@ RiskLens/
 | 6 | Machine learning model development | ✅ Complete |
 | 7 | Model evaluation and SHAP explainability | ✅ Complete |
 | 8 | Power BI dashboard | ✅ Complete |
-| 9 | Streamlit prediction application | ⏳ Not started |
+| 9 | Streamlit prediction application | ✅ Complete (local, not deployed) |
 | 10 | Testing, documentation, and deployment | ⏳ Not started |
 
 ## Dashboard
@@ -149,6 +150,34 @@ A four-page Power BI report on a star schema with 37 documented DAX measures. Vo
 **Machine Learning Performance**
 
 ![Machine Learning Performance: ROC-AUC 0.7082, curves, SHAP importance, model comparison and limitations](reports/figures/p8_04_model_performance.png)
+
+## Streamlit App
+
+Six pages for readers without a database or Power BI: portfolio filters, default rates with confidence intervals, a prediction page for fictional borrowers, test results, SHAP explanations and the method. The app scores with the frozen Phase 7 model and otherwise reads small aggregate tables, so it needs no database. It covers 36-month loans only and never recommends approving or rejecting anyone. How it works: [docs/streamlit_app.md](docs/streamlit_app.md).
+
+**Default prediction** (invented borrower)
+
+![Default prediction page: a fictional renter with a 15.0% predicted probability of default, benchmarks and the inputs that raise or lower it](reports/figures/p9_03_default_prediction.png)
+
+**Portfolio overview**
+
+![Portfolio overview page: 2,260,668 loans, $34.02bn originated, filters and originations by year](reports/figures/p9_01_portfolio_overview.png)
+
+**Credit risk analytics**
+
+![Credit risk analytics page: default rates by income, debt-to-income, loan-to-income and utilization with confidence intervals](reports/figures/p9_02_credit_risk_analytics.png)
+
+**Model performance**
+
+![Model performance page: ROC-AUC 0.7082 on 114,159 test loans, compared with simpler models](reports/figures/p9_04_model_performance.png)
+
+**Explainable AI**
+
+![Explainable AI page: SHAP importance and spread by input, with a guide to reading them](reports/figures/p9_05_explainable_ai.png)
+
+**About and methodology**
+
+![About page: objectives, project steps and technology](reports/figures/p9_06_about.png)
 
 ## Getting Started
 
@@ -248,6 +277,15 @@ python scripts/validate_dashboard.py   # star schema vs Phase 4, Phase 7 and pan
 ```
 
 Setup: [dashboards/powerbi/README.md](dashboards/powerbi/README.md) · Data model: [docs/dashboard_data_model.md](docs/dashboard_data_model.md) · Measures: [docs/dax_measures.md](docs/dax_measures.md) · Validation: [reports/dashboard_validation.md](reports/dashboard_validation.md)
+
+### Streamlit app
+
+```bash
+streamlit run app/streamlit_app.py --server.address localhost   # then open http://localhost:8501
+python scripts/build_app_data.py       # rebuild app/data/ after a change in Phases 3-7 (optional, ~30 s)
+```
+
+Run it from the repository root. The aggregate tables are in the repository. The prediction page and the fictional examples also need the two frozen model files in `models/`, which are git-ignored; without them those parts show a message and the rest still works. Details: [docs/streamlit_app.md](docs/streamlit_app.md)
 
 ### Run the tests
 

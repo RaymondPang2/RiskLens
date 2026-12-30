@@ -25,13 +25,9 @@ from statsmodels.stats.multitest import multipletests
 from statsmodels.stats.proportion import confint_proportions_2indep, proportions_ztest
 
 from risklens.analytics.metrics import Z_95
+from risklens.statistics import MATERIAL_RATE_DIFF  # noqa: F401 (read as ht.MATERIAL_RATE_DIFF)
 
 ALPHA = 0.05
-
-#: Smallest absolute difference in default rates treated as material for credit
-#: decisions (2 percentage points, about one seventh of the 14.4% training base
-#: rate). A business convention, fixed before the analysis, not a statistical one.
-MATERIAL_RATE_DIFF = 0.02
 
 
 @dataclass

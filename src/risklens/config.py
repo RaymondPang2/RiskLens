@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from dotenv import load_dotenv
-from sqlalchemy import URL, Engine, create_engine
+
+if TYPE_CHECKING:  # imported lazily below: the Streamlit app runs without SQLAlchemy
+    from sqlalchemy import URL, Engine
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,6 +31,8 @@ RAW_SCHEMA = os.getenv("RAW_SCHEMA", "raw")
 
 
 def _url(user: str, password: str, database: str) -> URL:
+    from sqlalchemy import URL
+
     return URL.create(
         "postgresql+psycopg2",
         username=user or None,
@@ -65,4 +70,6 @@ def get_admin_database_url() -> URL:
 
 def get_engine(url: URL | None = None) -> Engine:
     """Create a SQLAlchemy engine (defaults to the application connection)."""
+    from sqlalchemy import create_engine
+
     return create_engine(url or get_database_url(), pool_pre_ping=True)

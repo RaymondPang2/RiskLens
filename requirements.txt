@@ -28,7 +28,8 @@ matplotlib>=3.8
 seaborn>=0.13
 
 # --- Application ---
-streamlit>=1.35
+streamlit>=1.68      # the deployable app pins its versions in app/requirements.txt
+plotly>=6.0
 
 # --- Notebooks ---
 jupyterlab>=4.1

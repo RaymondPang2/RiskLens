@@ -14,7 +14,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 6 | Machine learning model development | ✅ Complete |
 | 7 | Model evaluation and SHAP explainability | ✅ Complete |
 | 8 | Power BI dashboard | ✅ Complete |
-| 9 | Streamlit prediction application | ⏳ Not started |
+| 9 | Streamlit prediction application | ✅ Complete (local, not deployed) |
 | 10 | Testing, documentation, and deployment | ⏳ Not started |
 
 ---
@@ -217,18 +217,39 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 
 **Open decision:** three real loans (without ids) appear in the Phase 7 waterfall charts. Decide on them before making the repository public ([review](docs/dashboard_data_model.md#privacy-and-redistribution-review)).
 
-## Phase 9 – Streamlit Prediction Application ⏳
+## Phase 9 – Streamlit Prediction Application ✅
 
-- [ ] Loan-application input form
-- [ ] Default probability with SHAP explanation
-- [ ] Deployment to Streamlit Community Cloud
+- [x] Verify Phases 1-8: 261/261 existing tests pass, commits are on `origin/main`, the frozen model reproduces every Phase 7 test metric exactly, and `validate_dashboard.py --dax` passes on the open Power BI model (all 37 measures covered, no failed check). The four Power BI pages were reviewed in Phase 8 and not reviewed again
+- [x] Correct the Phase 7 explainability report: the published SHAP values use the trees' own training counts as reference, not the 500-loan background (that was the stability check). No value changed
+- [x] Six pages in `app/`, logic in `src/risklens/webapp/`: portfolio overview, credit risk analytics, default prediction, model performance, explainable AI, about
+- [x] Aggregate tables in `app/data/` (`scripts/build_app_data.py`), at least 10 loans per outcome or amount, reconciled with Phase 4 and Phase 7. The app needs no database and never loads the 2.26M loans
+- [x] Predictions from the unchanged, hash-checked Phase 7 model through the Phase 3 feature code; three invented borrower profiles; 36-month loans only; missing values disclosed; no approve or reject advice
+- [x] Checked against 400 real validation loans: the same probability for 398, at most 0.0028 apart for the other two (computed payment one cent off)
+- [x] Tests: 312 in total (51 new), including automated runs of every page; Ruff clean
+- [x] Browser check of all six pages on desktop and phone widths: navigation, filters, resets, tooltips, profiles and invalid inputs. Fixed on the way: truncated labels, clipped axis titles, and an out-of-range input that left the old estimate on screen
+- [x] Run from a clean copy with only `app/requirements.txt`, no database driver, `.env` or datasets: all six pages load without errors
+- [x] Documentation (`docs/streamlit_app.md`) with a redistribution review, and screenshots in the README
+
+**Example estimates** (invented borrowers, 36-month loans)
+
+| Profile | Final model | Without LendingClub's grade and rate |
+|---|---|---|
+| Established homeowner | 1.9% | 1.3% |
+| Mid-career renter | 15.0% | 11.8% |
+| Stretched borrower | 50.6% | 49.3% |
+
+**Open decisions before any public deployment** ([details](docs/streamlit_app.md#before-any-public-deployment))
+
+- Three real loans (without ids) are in the Git history: keep the repository private until this is resolved.
+- The two model files are git-ignored. Decide whether and how to supply them to a host.
+- LendingClub's later terms have not been legally reviewed for published aggregates or a trained model.
 
 ## Phase 10 – Testing, Documentation, and Deployment ⏳
 
 - [ ] Unit tests for the pipeline modules
 - [ ] CI with GitHub Actions
 - [ ] Final README with verified results
-- [ ] Final deployment
+- [ ] Settle the open decisions of Phase 9, then deploy the app
 
 ---
 
@@ -243,3 +264,5 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 | 2026-12-23 | 5 | Statistics modules, 16 hypothesis tests for 7 research questions with effect sizes and Holm/BH correction, inferential logistic regression with clustered SEs and VIF, notebook, figures, report, tests |
 | 2026-12-27 | 6 | Modelling modules, chronological tuning of four model families on two feature sets, imbalance and 36-month experiments, candidate selection, saved pipelines, notebook, figures, report, tests |
 | 2026-12-27 | 7 | Frozen decisions, final test evaluation, calibration, threshold and segment analysis, SHAP explainability, reports, model card, notebook, figures, tests |
+| 2026-12-28 | 8 | Star schema, Power BI project with 37 DAX measures and four pages, validation against SQL, pandas and Phase 7, documentation, screenshots, tests |
+| 2026-12-29 | 9 | Streamlit app with six pages, fictional-borrower predictions with SHAP, privacy-checked aggregates, pinned app requirements, documentation, screenshots, tests; Phase 7 SHAP method text corrected |

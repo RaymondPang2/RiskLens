@@ -1,0 +1,25 @@
+# Run from the repository root: streamlit run app/streamlit_app.py
+[theme]
+base = "light"
+primaryColor = "#0d9488"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f6f9"
+textColor = "#14233b"
+borderColor = "#dbe2ea"
+linkColor = "#0b7a70"
+baseRadius = "0.5rem"
+
+[theme.sidebar]
+backgroundColor = "#0f1f3d"
+secondaryBackgroundColor = "#1b3157"
+textColor = "#eef3f8"
+borderColor = "#2a4470"
+linkColor = "#7fd6cc"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Visitors see a plain message; the full traceback stays in the server log.
+showErrorDetails = "none"
+toolbarMode = "minimal"
