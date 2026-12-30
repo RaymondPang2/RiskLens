@@ -5,17 +5,30 @@ from __future__ import annotations
 import functools
 import logging
 import math
+from typing import TYPE_CHECKING
 
 import pandas as pd
 import streamlit as st
 
-from risklens.webapp import data, scoring
+from risklens import config
+from risklens.webapp import data
 from risklens.webapp.data import ArtifactError
+
+if TYPE_CHECKING:  # scikit-learn, XGBoost and SHAP load slowly: only the pages that score need them
+    from risklens.webapp import scoring
 
 log = logging.getLogger(__name__)
 REPO_URL = "https://github.com/RaymondPang2/RiskLens"
+SHOWCASE_URL = "https://github.com/RaymondPang2/RiskLens-Showcase"
 DISCLAIMER = ("Educational project on historical LendingClub loans (2007-2018). Not a lending "
               "decision system, and not advice.")
+DEMO_DISCLAIMER = ("Educational demo on invented loans. Not a lending decision system, and not "
+                   "advice. Not affiliated with LendingClub.")
+ABOUT_BANNER = ("**Synthetic demo.** The other pages show invented loans. The figures under "
+                "**Results on the real data** come from the project's evaluation on historical loans.")
+DEMO_BANNER = ("**Synthetic demo.** Every loan, borrower, rate and model score on this page is "
+               "invented. The project's own code produced them, but they say nothing about real "
+               "borrowers. Results on the real data are on the **About** page.")
 CSS = """
 <style>
 .block-container {padding-top: 2.6rem; padding-bottom: 3rem; max-width: 1240px;}
@@ -54,23 +67,39 @@ def manifest() -> dict:
 
 @st.cache_data(show_spinner=False)
 def decisions() -> dict:
+    from risklens.webapp import scoring
+
     return scoring.frozen_decisions()
 
 
 @st.cache_resource(show_spinner="Loading the model...")
 def model(name: str):
     """The frozen pipeline, loaded once per server and never modified."""
+    from risklens.webapp import scoring
+
     return scoring.load_frozen_model(name)
 
 
 @st.cache_data(show_spinner="Scoring...", max_entries=200)
 def score(name: str, inputs: dict) -> scoring.Score:
+    from risklens.webapp import scoring
+
     return scoring.score(model(name), inputs)
+
+
+def demo() -> bool:
+    """True when the app shows invented loans instead of the LendingClub results."""
+    return data.is_synthetic()
+
+
+def say(real: str, synthetic: str) -> str:
+    """The sentence that fits the installed data."""
+    return synthetic if demo() else real
 
 
 # ------------------------------------------------------------------ page frame
 
-def page(title: str, intro: str):
+def page(title: str, intro: str, banner: str = DEMO_BANNER):
     """Decorator: header and footer around a page, and a plain message if a file is missing."""
     def decorate(body):
         @functools.wraps(body)
@@ -78,7 +107,11 @@ def page(title: str, intro: str):
             st.markdown(CSS, unsafe_allow_html=True)
             st.title(title)
             st.markdown(intro)
+            synthetic = False
             try:
+                synthetic = demo()
+                if synthetic:
+                    st.warning(banner, icon=":material/science:")
                 body()
             except ArtifactError as e:
                 log.exception("artifact problem on page %s", title)
@@ -86,7 +119,7 @@ def page(title: str, intro: str):
                 st.caption("The setup steps are in docs/streamlit_app.md. The other pages still "
                            "work.")
             st.divider()
-            st.caption(DISCLAIMER)
+            st.caption(DEMO_DISCLAIMER if synthetic else DISCLAIMER)
         return run
     return decorate
 
@@ -137,5 +170,23 @@ PERCENT = st.column_config.NumberColumn(format="percent")
 COUNT = st.column_config.NumberColumn(format="localized")
 
 
-def doc(path: str, label: str) -> str:
-    return f"[{label}]({REPO_URL}/blob/main/{path})"
+def tagline() -> str:
+    """Sidebar text. The sidebar is outside the page frame, so it must not fail on missing files."""
+    try:
+        return say("Credit risk analytics and default prediction on 2.26 million LendingClub loans.",
+                   "Credit risk analytics and default prediction. **Synthetic demo data.**")
+    except ArtifactError:
+        return "Credit risk analytics and default prediction."
+
+
+def repo_url() -> str:
+    try:
+        return say(REPO_URL, SHOWCASE_URL)
+    except ArtifactError:
+        return REPO_URL
+
+
+def docs(*entries: tuple[str, str]) -> list[str]:
+    """Repository links to the documents that this copy of the project contains."""
+    return [f"[{label}]({repo_url()}/blob/main/{path})" for path, label in entries
+            if (config.PROJECT_ROOT / path).exists()]

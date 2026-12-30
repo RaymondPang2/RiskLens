@@ -1,0 +1,16 @@
+concept,mean_abs_shap,share
+LendingClub grade and rate,0.46192068,0.42364772
+Annual income,0.12499132,0.11463502
+Debt-to-income ratio,0.11424101,0.10477544
+Recent credit seeking,0.084368063,0.07737765
+FICO score,0.077480965,0.071061191
+Loan term,0.053518835,0.049084471
+Loan-to-income ratio,0.047787698,0.043828193
+Other features,0.044861201,0.041144175
+Revolving utilization,0.021061301,0.019316242
+Loan purpose,0.016151011,0.0148128
+Home ownership and mortgages,0.012839025,0.011775233
+Loan amount and installment,0.011924997,0.010936938
+Credit history length,0.0079555035,0.0072963411
+Previous delinquencies,0.0065969566,0.0060503582
+Employment length,0.0046429184,0.0042582241

@@ -1,0 +1,104 @@
+model,term,label,coef,se,odds_ratio,or_ci_low,or_ci_high,p_value
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.car]",purpose: car (vs debt_consolidation),-0.15836195,0.061086488,0.85354079,0.75722923,0.96210217,0.0095302828
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.credit_card]",purpose: credit_card (vs debt_consolidation),-0.042684607,0.022352381,0.95821356,0.91714062,1.0011259,0.056181858
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.home_improvement]",purpose: home_improvement (vs debt_consolidation),0.0031714105,0.030681696,1.0031764,0.94462845,1.0653532,0.91767337
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.house]",purpose: house (vs debt_consolidation),-0.039314416,0.088110699,0.96144837,0.80895805,1.1426834,0.65545752
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.major_purchase]",purpose: major_purchase (vs debt_consolidation),0.0032238481,0.036243094,1.0032291,0.93443678,1.0770857,0.9291211
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.medical]",purpose: medical (vs debt_consolidation),0.01359675,0.049083503,1.0136896,0.92071462,1.1160533,0.78177042
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.moving]",purpose: moving (vs debt_consolidation),-0.005907445,0.083675054,0.99410997,0.84374283,1.1712747,0.94371624
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.other]",purpose: other (vs debt_consolidation),-0.022005699,0.034255623,0.97823466,0.91471249,1.0461681,0.52061564
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.renewable_energy]",purpose: renewable_energy (vs debt_consolidation),0.029025383,0.081884716,1.0294507,0.87680934,1.208665,0.72298935
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.small_business]",purpose: small_business (vs debt_consolidation),0.37489333,0.051913747,1.4548362,1.3140898,1.6106574,5.1430331e-13
+A: borrower characteristics,"C(purpose, Treatment('debt_consolidation'))[T.vacation]",purpose: vacation (vs debt_consolidation),0.051720689,0.082726081,1.0530816,0.89545846,1.2384503,0.53183708
+A: borrower characteristics,"C(home_ownership, Treatment('MORTGAGE'))[T.OWN]",home_ownership: OWN (vs MORTGAGE),-0.0047305088,0.033244674,0.99528066,0.93249744,1.062291,0.88684799
+A: borrower characteristics,"C(home_ownership, Treatment('MORTGAGE'))[T.RENT]",home_ownership: RENT (vs MORTGAGE),0.080774453,0.018067378,1.0841263,1.0464077,1.1232046,7.7951356e-06
+A: borrower characteristics,"C(verification_status, Treatment('not_verified'))[T.source_verified]",verification_status: source_verified (vs not_verified),0.0073647651,0.01846585,1.007392,0.97158392,1.0445197,0.69001727
+A: borrower characteristics,"C(verification_status, Treatment('not_verified'))[T.verified]",verification_status: verified (vs not_verified),-0.010620001,0.019029896,0.98943619,0.95321203,1.0270369,0.57679704
+A: borrower characteristics,"C(vintage, Treatment('2014'))[T.2007-2009]",vintage: 2007-2009 (vs 2014),0.0053799389,0.02354252,1.0053944,0.96005707,1.0528728,0.81924193
+A: borrower characteristics,"C(vintage, Treatment('2014'))[T.2010]",vintage: 2010 (vs 2014),-0.051491958,0.031625047,0.94981129,0.8927257,1.0105472,0.10348211
+A: borrower characteristics,"C(vintage, Treatment('2014'))[T.2011]",vintage: 2011 (vs 2014),0.0039843104,0.033180623,1.0039923,0.9407776,1.0714546,0.90442022
+A: borrower characteristics,"C(vintage, Treatment('2014'))[T.2012]",vintage: 2012 (vs 2014),0.0052380425,0.026868357,1.0052518,0.95368393,1.059608,0.84543045
+A: borrower characteristics,"C(vintage, Treatment('2014'))[T.2013]",vintage: 2013 (vs 2014),-0.025031652,0.028363191,0.97527904,0.9225419,1.0310309,0.37748483
+A: borrower characteristics,dti_10pp,per +10 pp DTI,0.31558959,0.011812702,1.3710674,1.3396885,1.4031814,3.058179e-157
+A: borrower characteristics,log2_income,per doubling of annual income,-0.44476378,0.013625582,0.64097567,0.62408454,0.65832396,1.0468979e-233
+A: borrower characteristics,revol_util_10pp,per +10 pp revolving utilization,0.054894687,0.0039037171,1.0564294,1.0483773,1.0645432,6.4877029e-45
+A: borrower characteristics,loan_amnt_10k,per +$10k loan amount,0.13471518,0.013550105,1.1442108,1.1142232,1.1750056,2.7327757e-23
+A: borrower characteristics,fico_20,per +20 FICO points,-0.32325612,0.0073327157,0.72378846,0.71346066,0.73426575,0
+A: borrower characteristics,credit_history_10y,per +10 years of credit history,-0.055632679,0.012642659,0.94588652,0.92273625,0.96961759,1.0805461e-05
+A: borrower characteristics,inq_6m,per inquiry in last 6 months,0.12488175,0.0087874448,1.1330145,1.1136676,1.1526975,7.787164e-46
+A: borrower characteristics,emp_length,per year of employment,0.0018115583,0.0026139295,1.0018132,0.99669383,1.0069589,0.48828432
+A: borrower characteristics,emp_length_missing,employment length missing,-0.031914417,0.041445338,0.96858947,0.89302046,1.0505533,0.44127833
+A: borrower characteristics,delinq_2yrs_flag,delinquency in last 2 years (yes vs no),0.052059495,0.020943661,1.0534384,1.0110715,1.0975806,0.012929976
+A: borrower characteristics,public_record_flag,public record (yes vs no),0.085885744,0.023451723,1.0896818,1.0407288,1.1409375,0.00025002342
+A: borrower characteristics,term_60,60-month term (vs 36),0.66131927,0.027663051,1.9373465,1.8351031,2.0452864,2.6382995e-126
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.car]",purpose: car (vs debt_consolidation),-0.16625055,0.062162476,0.84683403,0.74969654,0.95655754,0.0074851511
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.credit_card]",purpose: credit_card (vs debt_consolidation),-0.039556306,0.023302957,0.96121583,0.91830173,1.0061354,0.089605927
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.home_improvement]",purpose: home_improvement (vs debt_consolidation),0.0033099582,0.030751456,1.0033154,0.94463017,1.0656465,0.91428458
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.house]",purpose: house (vs debt_consolidation),-0.034315817,0.09074322,0.96626629,0.80882778,1.1543502,0.70530878
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.major_purchase]",purpose: major_purchase (vs debt_consolidation),0.0075338849,0.035751216,1.0075623,0.93937811,1.0806957,0.83309728
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.medical]",purpose: medical (vs debt_consolidation),0.018206736,0.052039097,1.0183735,0.91962618,1.1277241,0.7264389
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.moving]",purpose: moving (vs debt_consolidation),-0.010536897,0.086124744,0.98951842,0.8358231,1.171476,0.90262611
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.other]",purpose: other (vs debt_consolidation),-0.02561133,0.033885726,0.97471386,0.91208131,1.0416474,0.44976031
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.renewable_energy]",purpose: renewable_energy (vs debt_consolidation),0.03547929,0.082608774,1.0361162,0.88123501,1.2182185,0.66756977
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.small_business]",purpose: small_business (vs debt_consolidation),0.38053506,0.052413939,1.4630672,1.3202295,1.6213587,3.8655256e-13
+B: A + LendingClub grade,"C(purpose, Treatment('debt_consolidation'))[T.vacation]",purpose: vacation (vs debt_consolidation),0.031723681,0.083730071,1.0322322,0.87600433,1.2163221,0.70477669
+B: A + LendingClub grade,"C(home_ownership, Treatment('MORTGAGE'))[T.OWN]",home_ownership: OWN (vs MORTGAGE),0.00034532919,0.033029644,1.0003454,0.93763776,1.0672468,0.99165817
+B: A + LendingClub grade,"C(home_ownership, Treatment('MORTGAGE'))[T.RENT]",home_ownership: RENT (vs MORTGAGE),0.086390556,0.018689962,1.090232,1.0510177,1.1309095,3.7951383e-06
+B: A + LendingClub grade,"C(verification_status, Treatment('not_verified'))[T.source_verified]",verification_status: source_verified (vs not_verified),0.0049524338,0.018911314,1.0049647,0.96839709,1.0429132,0.79341645
+B: A + LendingClub grade,"C(verification_status, Treatment('not_verified'))[T.verified]",verification_status: verified (vs not_verified),-0.012124941,0.019396363,0.98794827,0.9510952,1.0262293,0.53189613
+B: A + LendingClub grade,"C(vintage, Treatment('2014'))[T.2007-2009]",vintage: 2007-2009 (vs 2014),0.0062954254,0.023912885,1.0063153,0.9602391,1.0546024,0.79234634
+B: A + LendingClub grade,"C(vintage, Treatment('2014'))[T.2010]",vintage: 2010 (vs 2014),-0.050474495,0.032245202,0.95077818,0.89254894,1.0128062,0.11750473
+B: A + LendingClub grade,"C(vintage, Treatment('2014'))[T.2011]",vintage: 2011 (vs 2014),0.004649616,0.034553466,1.0046604,0.93887406,1.0750564,0.89295744
+B: A + LendingClub grade,"C(vintage, Treatment('2014'))[T.2012]",vintage: 2012 (vs 2014),0.0046725137,0.02728795,1.0046834,0.95236122,1.0598802,0.86404298
+B: A + LendingClub grade,"C(vintage, Treatment('2014'))[T.2013]",vintage: 2013 (vs 2014),-0.022074383,0.028937112,0.97816747,0.92423392,1.0352483,0.44555889
+B: A + LendingClub grade,"C(grade, Treatment('A'))[T.B]",grade: B (vs A),0.390196,0.077184148,1.4772703,1.2698742,1.7185384,4.2951127e-07
+B: A + LendingClub grade,"C(grade, Treatment('A'))[T.C]",grade: C (vs A),0.84510173,0.078817654,2.3282146,1.9949559,2.7171444,8.0041883e-27
+B: A + LendingClub grade,"C(grade, Treatment('A'))[T.D]",grade: D (vs A),1.2447242,0.078925358,3.4719772,2.9743733,4.0528288,4.9338596e-56
+B: A + LendingClub grade,"C(grade, Treatment('A'))[T.E]",grade: E (vs A),1.7313839,0.08271841,5.6484653,4.8030867,6.6426367,2.7922701e-97
+B: A + LendingClub grade,"C(grade, Treatment('A'))[T.F]",grade: F (vs A),2.2164419,0.093893509,9.174628,7.6324886,11.028356,3.3513502e-123
+B: A + LendingClub grade,"C(grade, Treatment('A'))[T.G]",grade: G (vs A),2.9729199,0.19884209,19.548917,13.239391,28.865387,1.5305916e-50
+B: A + LendingClub grade,dti_10pp,per +10 pp DTI,0.18264414,0.012314574,1.2003872,1.1717613,1.2297123,9.1601365e-50
+B: A + LendingClub grade,log2_income,per doubling of annual income,-0.40675767,0.014130078,0.66580551,0.64761939,0.68450233,3.1513316e-182
+B: A + LendingClub grade,revol_util_10pp,per +10 pp revolving utilization,0.021336062,0.0039582918,1.0215653,1.0136706,1.0295215,7.0371641e-08
+B: A + LendingClub grade,loan_amnt_10k,per +$10k loan amount,0.13620262,0.013811982,1.1459141,1.1153091,1.1773588,6.1316747e-23
+B: A + LendingClub grade,fico_20,per +20 FICO points,-0.11221003,0.0086265799,0.8938565,0.87887041,0.90909812,1.1094598e-38
+B: A + LendingClub grade,credit_history_10y,per +10 years of credit history,-0.0048755814,0.012825026,0.99513628,0.97043372,1.0204677,0.70382553
+B: A + LendingClub grade,inq_6m,per inquiry in last 6 months,0.080897339,0.0088204327,1.0842596,1.0656763,1.1031669,4.6611892e-20
+B: A + LendingClub grade,emp_length,per year of employment,0.0021166645,0.0026503596,1.0021189,0.99692679,1.0073381,0.42450328
+B: A + LendingClub grade,emp_length_missing,employment length missing,-0.034173481,0.042380758,0.96640384,0.88937328,1.0501062,0.42004437
+B: A + LendingClub grade,delinq_2yrs_flag,delinquency in last 2 years (yes vs no),-0.010419599,0.021191935,0.9896345,0.94937156,1.031605,0.62294732
+B: A + LendingClub grade,public_record_flag,public record (yes vs no),0.05034308,0.024002263,1.0516318,1.003305,1.1022865,0.035955478
+B: A + LendingClub grade,term_60,60-month term (vs 36),0.45466776,0.029145953,1.5756498,1.4881634,1.6682794,7.3151616e-55
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.car]",purpose: car (vs debt_consolidation),-0.16631887,0.062187944,0.84677618,0.74960791,0.95653994,0.0074850789
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.credit_card]",purpose: credit_card (vs debt_consolidation),-0.039740338,0.02338543,0.96103895,0.91798435,1.0061129,0.08925079
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.home_improvement]",purpose: home_improvement (vs debt_consolidation),0.0048681101,0.030892454,1.00488,0.94584177,1.0676033,0.87478579
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.house]",purpose: house (vs debt_consolidation),-0.036781951,0.089805555,0.96388629,0.80831972,1.1493927,0.68211904
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.major_purchase]",purpose: major_purchase (vs debt_consolidation),0.0091744964,0.035396018,1.0092167,0.9415758,1.0817168,0.79548423
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.medical]",purpose: medical (vs debt_consolidation),0.018777176,0.052119649,1.0189546,0.92000566,1.1285457,0.71864481
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.moving]",purpose: moving (vs debt_consolidation),-0.00099432444,0.08465309,0.99900617,0.84627465,1.1793019,0.99062836
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.other]",purpose: other (vs debt_consolidation),-0.023939175,0.034294198,0.97634509,0.9128766,1.0442263,0.48514391
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.renewable_energy]",purpose: renewable_energy (vs debt_consolidation),0.03795212,0.082333541,1.0386815,0.88389354,1.220576,0.64483035
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.small_business]",purpose: small_business (vs debt_consolidation),0.38634613,0.052637258,1.4715939,1.3273427,1.6315219,2.1393818e-13
+C: A + interest rate,"C(purpose, Treatment('debt_consolidation'))[T.vacation]",purpose: vacation (vs debt_consolidation),0.036696589,0.083942725,1.0373782,0.88000461,1.2228954,0.6619937
+C: A + interest rate,"C(home_ownership, Treatment('MORTGAGE'))[T.OWN]",home_ownership: OWN (vs MORTGAGE),-0.0019907449,0.032844234,0.99801124,0.93578993,1.0643697,0.95166845
+C: A + interest rate,"C(home_ownership, Treatment('MORTGAGE'))[T.RENT]",home_ownership: RENT (vs MORTGAGE),0.084851388,0.018821191,1.0885553,1.0491313,1.1294607,6.5352198e-06
+C: A + interest rate,"C(verification_status, Treatment('not_verified'))[T.source_verified]",verification_status: source_verified (vs not_verified),0.0046081124,0.018898758,1.0046187,0.96808753,1.0425285,0.80736133
+C: A + interest rate,"C(verification_status, Treatment('not_verified'))[T.verified]",verification_status: verified (vs not_verified),-0.01088208,0.019375933,0.98917692,0.95231615,1.0274644,0.57436903
+C: A + interest rate,"C(vintage, Treatment('2014'))[T.2007-2009]",vintage: 2007-2009 (vs 2014),0.0040990627,0.02424429,1.0041075,0.95751023,1.0529724,0.86573897
+C: A + interest rate,"C(vintage, Treatment('2014'))[T.2010]",vintage: 2010 (vs 2014),-0.050929838,0.03294197,0.95034535,0.8909251,1.0137286,0.12209319
+C: A + interest rate,"C(vintage, Treatment('2014'))[T.2011]",vintage: 2011 (vs 2014),0.0047565396,0.034546675,1.0047679,0.93898695,1.0751571,0.89048982
+C: A + interest rate,"C(vintage, Treatment('2014'))[T.2012]",vintage: 2012 (vs 2014),0.0050662086,0.027784423,1.0050791,0.9518096,1.0613298,0.855316
+C: A + interest rate,"C(vintage, Treatment('2014'))[T.2013]",vintage: 2013 (vs 2014),-0.023627365,0.029622452,0.97664958,0.921561,1.0350312,0.42509291
+C: A + interest rate,dti_10pp,per +10 pp DTI,0.16310717,0.012105647,1.1771628,1.1495615,1.2054269,2.235572e-41
+C: A + interest rate,log2_income,per doubling of annual income,-0.40090364,0.014220768,0.66971459,0.65130591,0.68864357,7.4500767e-175
+C: A + interest rate,revol_util_10pp,per +10 pp revolving utilization,0.016369073,0.003846272,1.0165038,1.0088696,1.0241957,2.0827648e-05
+C: A + interest rate,loan_amnt_10k,per +$10k loan amount,0.13709121,0.013901216,1.1469328,1.1161054,1.1786116,6.0938191e-23
+C: A + interest rate,fico_20,per +20 FICO points,-0.072847418,0.0085965805,0.92974268,0.91420869,0.94554062,2.3710881e-17
+C: A + interest rate,credit_history_10y,per +10 years of credit history,0.0023836098,0.012872036,1.0023865,0.97741386,1.0279971,0.85308991
+C: A + interest rate,inq_6m,per inquiry in last 6 months,0.07705072,0.0090682491,1.0800969,1.0610694,1.0994655,1.9495903e-17
+C: A + interest rate,emp_length,per year of employment,0.0024771707,0.0026563374,1.0024802,0.99727457,1.0077131,0.35105174
+C: A + interest rate,emp_length_missing,employment length missing,-0.034643002,0.042138541,0.9659502,0.88937792,1.0491151,0.41100773
+C: A + interest rate,delinq_2yrs_flag,delinquency in last 2 years (yes vs no),-0.015911745,0.020952488,0.98421418,0.94461498,1.0254734,0.44760117
+C: A + interest rate,public_record_flag,public record (yes vs no),0.046792031,0.023939397,1.0479041,0.99987168,1.0982438,0.050629881
+C: A + interest rate,term_60,60-month term (vs 36),0.42172103,0.028285596,1.5245832,1.4423623,1.6114909,2.8634967e-50
+C: A + interest rate,int_rate_pp,per +1 pp interest rate,0.16796521,0.0035213303,1.1828955,1.1747596,1.1910877,0

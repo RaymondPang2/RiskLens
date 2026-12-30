@@ -16,7 +16,11 @@ from risklens.dashboard import docs, model_results, report, semantic_model
 from risklens.dashboard.measures import BY_NAME, MEASURES
 from risklens.dashboard.validation import CHECKS, compare
 from risklens.evaluation.calibration import PD_BAND_EDGES, PD_BAND_LABELS
+from tests.conftest import HAS_REAL_RESULTS
 from tests.test_analytics_sql import LOANS, analytics_schema  # noqa: F401  (fixture)
+
+if not HAS_REAL_RESULTS:  # the report's captions quote them
+    pytest.skip("real-data results are not published", allow_module_level=True)
 
 PROJECT = config.PROJECT_ROOT / "dashboards" / "powerbi"
 FILES = semantic_model.files() | report.files()

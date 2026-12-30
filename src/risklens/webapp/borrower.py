@@ -286,9 +286,14 @@ def warnings(v: dict, ranges: pd.DataFrame, sub_grade_rates: pd.DataFrame) -> li
 
 
 def monthly_payment(v: dict) -> float:
-    return round(float(implied_installment(pd.Series([v["loan_amnt"]]),
-                                           pd.Series([v["int_rate"] / 100]),
-                                           pd.Series([TERM_MONTHS])).iloc[0]), 2)
+    """Amortized payment, rounded *up* to the cent as LendingClub did.
+
+    Rounding up reproduces 99.97% of the recorded validation payments, rounding to the nearest
+    cent only 50%. A cent matters: it can move a payment ratio across a tree split.
+    """
+    exact = float(implied_installment(pd.Series([v["loan_amnt"]]), pd.Series([v["int_rate"] / 100]),
+                                      pd.Series([TERM_MONTHS])).iloc[0])
+    return math.ceil(exact * 100 - 1e-5) / 100
 
 
 def raw_application(v: dict) -> pd.DataFrame:

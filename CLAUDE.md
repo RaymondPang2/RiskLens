@@ -4,7 +4,7 @@ Guidance for working in the RiskLens repository (credit risk analytics and loan 
 
 ## Status
 
-Phases 1-9 are complete: setup, PostgreSQL ingestion, preprocessing and feature engineering, SQL analytics and EDA, statistical analysis and hypothesis testing, machine learning model development, final test evaluation and SHAP explainability, Power BI dashboard, Streamlit app (local only). Phase 10 has not been started: do not deploy the app publicly, and keep the repository private until the open decisions in PROJECT_STATUS.md are settled. Work on one phase at a time, and do not start a phase before the user asks.
+Phases 1-9 are complete, and so is the local part of Phase 10 (tests, CI workflow, documentation, synthetic demo). Not done: publishing the showcase and deploying the app. **This repository is public on GitHub** (the owner chose to leave it so for now). Do not push, publish, deploy, change its visibility or rewrite its history without the owner's explicit approval. Findings and open decisions: [docs/privacy_licensing_review.md](docs/privacy_licensing_review.md).
 
 ## Environment
 
@@ -16,7 +16,7 @@ Phases 1-9 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 
 ```bash
 .venv/Scripts/python -m pytest -q                # all tests, ~1.5 min; integration tests need PostgreSQL
-.venv/Scripts/ruff check src scripts tests       # must pass
+.venv/Scripts/ruff check src app scripts tests   # must pass
 .venv/Scripts/python scripts/build_features.py   # Phase 3 datasets (~2 min)
 .venv/Scripts/python scripts/run_analytics.py    # rebuild analytics schema (~3 min) + run 20 queries
 .venv/Scripts/python scripts/run_analytics.py --skip-build
@@ -29,13 +29,16 @@ Phases 1-9 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 .venv/Scripts/python scripts/train_models.py --reuse-params  # skip tuning, reuse reports/modeling/best_params.json
 .venv/Scripts/python scripts/train_models.py --quick # smoke run on 10% samples, writes logs/phase6_quick/ only
 .venv/Scripts/python scripts/make_phase6_notebook.py # then execute notebooks/06_model_training.ipynb (reads saved models)
-.venv/Scripts/python scripts/evaluate_model.py      # Phase 7: freeze, test, explain (~4 min); --stage freeze|test|explain runs one (test and explain can run in parallel)
+.venv/Scripts/python scripts/evaluate_model.py      # Phase 7: freeze, test, explain (~4 min); --stage freeze|test|explain|profiles runs one (test and explain can run in parallel; profiles redraws the invented-borrower examples)
 .venv/Scripts/python scripts/make_phase7_notebook.py # then execute notebooks/07_model_evaluation_explainability.ipynb
 .venv/Scripts/python scripts/load_dashboard_data.py  # Phase 8: Phase 7 results -> analytics.model_* tables
 .venv/Scripts/python scripts/build_dashboard.py      # regenerate dashboards/powerbi/ and docs/dax_measures.md
 .venv/Scripts/python scripts/validate_dashboard.py   # star schema vs Phase 4/7 and pandas (~30 s); --dax also checks the model open in Desktop
 .venv/Scripts/python scripts/build_app_data.py       # Phase 9: aggregate tables in app/data/ (~30 s, needs PostgreSQL and the datasets)
 .venv/Scripts/python -m streamlit run app/streamlit_app.py --server.address localhost  # from the repository root
+.venv/Scripts/python scripts/build_demo.py           # Phase 10: synthetic demo in demo/ (~40 s, no database or real data)
+.venv/Scripts/python scripts/smoke_test_app.py       # server health + all six pages; RISKLENS_APP_ROOT=demo for the public version
+.venv/Scripts/python scripts/export_showcase.py ../RiskLens-Showcase  # copy the publishable files and scan them; publishes nothing
 ```
 
 ## Architecture
@@ -43,7 +46,7 @@ Phases 1-9 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 * `raw` schema: `raw.loans` (2,260,668 loans × 151 columns, as published) plus ingestion audit tables. Never modified in place.
 * `analytics` schema (`sql/analytics/ddl/`): `loan_base` materialized view (standardized fields, bands, population flags), `dim_state`/`dim_purpose`/`dim_band`, `wilson_lower/upper()`, and `vw_*` reporting views for Power BI.
 * `sql/analytics/queries/NN_name.sql`: one read-only `SELECT` per file. Each header states the question, the population and the techniques used.
-* `src/risklens/`: `ingestion/` (Phase 2), `preprocessing/` and `features/` (Phase 3), `analytics/` (Phase 4: `sql.py` runner, `bands.py`, `metrics.py`, `validation.py`), `statistics/` (Phase 5: `descriptive.py`, `hypothesis.py` (tests return `TestResult`), `inference.py` (logit, odds ratios, VIF/GVIF), `research.py` (the seven questions, `run_all`)). `modeling/` (Phase 6: `data.py` guarded loader and feature sets, `cv.py` chronological folds, `models.py` specs and pipelines, `imbalance.py`, `tuning.py`, `training.py`, `selection.py`, `persistence.py`, `experiments.py` the run plan), `evaluation/` (Phase 7: `metrics.py` shared PD metrics, `bootstrap.py`, `calibration.py` with `CalibratedPipeline`, `thresholds.py`, `holdout.py` frozen decisions and the only test loader, `segments.py`, `plots.py`), `explainability/` (`shap_values.py`, `importance.py`, `plots.py`), `dashboard/` (Phase 8: `measures.py` every DAX measure, `semantic_model.py` TMDL, `report.py` pages and theme, `labels.py`, `model_results.py` loader, `validation.py`), `webapp/` (Phase 9: `borrower.py` inputs, fictional profiles and checks, `scoring.py` frozen model and SHAP, `data.py` table access, `build.py` offline aggregates and privacy check, `charts.py`, `ui.py`). `app/` holds only the Streamlit entry point, one file per page in `app/views/`, `app/data/` and the pinned `app/requirements.txt`.
+* `src/risklens/`: `ingestion/` (Phase 2), `preprocessing/` and `features/` (Phase 3), `analytics/` (Phase 4: `sql.py` runner, `bands.py`, `metrics.py`, `validation.py`), `statistics/` (Phase 5: `descriptive.py`, `hypothesis.py` (tests return `TestResult`), `inference.py` (logit, odds ratios, VIF/GVIF), `research.py` (the seven questions, `run_all`)). `modeling/` (Phase 6: `data.py` guarded loader and feature sets, `cv.py` chronological folds, `models.py` specs and pipelines, `imbalance.py`, `tuning.py`, `training.py`, `selection.py`, `persistence.py`, `experiments.py` the run plan), `evaluation/` (Phase 7: `metrics.py` shared PD metrics, `bootstrap.py`, `calibration.py` with `CalibratedPipeline`, `thresholds.py`, `holdout.py` frozen decisions and the only test loader, `segments.py`, `plots.py`), `explainability/` (`shap_values.py`, `importance.py`, `plots.py`), `dashboard/` (Phase 8: `measures.py` every DAX measure, `semantic_model.py` TMDL, `report.py` pages and theme, `labels.py`, `model_results.py` loader, `validation.py`), `webapp/` (Phase 9: `borrower.py` inputs, fictional profiles and checks, `scoring.py` frozen model and SHAP, `data.py` table access, `build.py` offline aggregates and privacy check, `charts.py`, `ui.py`), `demo/` (Phase 10: `generate.py` invented loans, `build.py` runs them through the real code). `app/` holds only the Streamlit entry point, one file per page in `app/views/`, `app/data/` and the pinned `app/requirements.txt`.
 
 ## Rules that must not be broken
 
@@ -77,7 +80,14 @@ Phases 1-9 are complete: setup, PostgreSQL ingestion, preprocessing and feature 
 * The Power BI files and `docs/dax_measures.md` are generated: edit `src/risklens/dashboard/`, then run `build_dashboard.py` with Desktop closed. A test compares the files with the generator, and saving in Desktop rewrites them. After a layout change, check every page in Desktop and replace the `reports/figures/p8_*.png` screenshots. A new measure needs a check in `dashboard/validation.py` (a test enforces it).
 * Never commit or share a `.pbix` or the `.pbi/` cache: both embed loan rows. The `model_*` tables in `analytics` are not dropped by a rebuild; every other object is.
 * The app must run with `app/requirements.txt` alone: nothing it imports may need SQLAlchemy, psycopg2, statsmodels, PostgreSQL or `data/`. Database code belongs in `webapp/build.py`, which the app never imports.
-* `app/data/` is generated by `build_app_data.py`, which refuses any outcome or amount for fewer than 10 loans. Never put a loan row or `local_profiles.csv` (three real loans) in the app; its example borrowers are invented.
+* `app/data/` is generated by `build_app_data.py`, which refuses any outcome or amount for fewer than 10 loans. Never put a loan row or `local_profiles.csv` in the app.
 * App numbers come from the result files through `webapp.data`, never typed into a page (the split table on the About page is the exception). Every input goes through `borrower.model_features`, which casts to float32 like the Phase 3 extract: a last-digit difference can cross a tree split.
 * App inputs have no `min_value`/`max_value`: the browser would refuse the value silently and leave the old estimate on screen. `borrower.errors` checks ranges.
+* **Invented borrowers only.** Published single-borrower examples (app, Phase 7 waterfalls, `local_profiles.csv`) use `borrower.PROFILES`. Never publish a real loan, even without ids.
+* The app's data root is `config.APP_ROOT`: `RISKLENS_APP_ROOT` if set, else the repository if `app/data/manifest.json` exists, else `demo/`. The manifest's `synthetic` flag drives the banner and `ui.say(real, synthetic)`. A sentence about results must be true in both modes.
+* `demo/` is generated. Its distributions are hand-picked: never fit or tune them to real data. The only real figures there are the summaries in `demo/real_results.json`.
+* `monthly_payment` rounds **up** to the cent, as LendingClub did.
+* `webapp/ui.py` imports scoring (xgboost, shap) on demand to keep the first page fast. Do not move it to the top.
+* CI and the showcase have no database, data, models or real results. Tests that need them must skip: `@pytest.mark.real_results` for checks of real results, `needs_models` for models.
+* `validate_dashboard.py` without `--dax` rewrites `reports/dashboard_validation.md` without its DAX section: restore the file afterwards.
 * Commits: one commit per phase, message `Phase N: ...`. Push to `origin main` only when asked.

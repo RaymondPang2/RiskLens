@@ -247,13 +247,12 @@ save(fig, "p7_15_shap_dependence")"""),
     "mean_abs_shap", ascending=False).head(20).style.format(precision=3).hide(axis="index")"""),
     code("""cat = table("shap_categories", EXP)
 cat[cat.feature == "purpose"].style.format({"loans": "{:,}", "mean_shap": "{:+.3f}"}).hide(axis="index")"""),
-    md("""### Three illustrative loans
+    md("""### Three fictional borrowers
 
-The loans whose predicted PD is nearest the 5th, 50th and 95th percentile of the sample, chosen from predictions only,
-without looking at their outcomes."""),
+The invented example borrowers of the Streamlit app, scored by the final model. No single loan from the data is shown."""),
     code("""profiles = table("local_profiles", EXP)
-for i, (name, title) in enumerate((("low", "Low-risk loan"), ("moderate", "Moderate-risk loan"),
-                                   ("high", "High-risk loan"))):
+for i, (name, title) in enumerate((("low", "Fictional low-risk borrower"), ("moderate", "Fictional moderate-risk borrower"),
+                                   ("high", "Fictional high-risk borrower"))):
     q = profiles[profiles.profile == name]
     fig = xplots.waterfall_figure(q, f"{title}: final predicted PD {q.predicted_pd.iloc[0]:.1%}", ex.space)
     save(fig, f"p7_{16 + i}_waterfall_{name}_risk")"""),

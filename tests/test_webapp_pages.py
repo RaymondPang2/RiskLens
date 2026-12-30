@@ -43,6 +43,7 @@ def test_page_runs(page):
     assert "Not a lending decision system" in text(at)
 
 
+@pytest.mark.real_results
 def test_portfolio_filters_reset_and_empty_states():
     at = ok(open_page("portfolio"))
     assert cards(at) == {"Total loans": "2,260,668", "Amount originated": "$34.02bn",
@@ -65,6 +66,7 @@ def test_portfolio_filters_reset_and_empty_states():
     ok(at)
 
 
+@pytest.mark.real_results
 def test_risk_page_controls():
     at = ok(open_page("risk"))
     assert "572,922 loans, 14.6% defaulted" in text(at)
@@ -125,6 +127,7 @@ def test_prediction_refuses_out_of_range_values_with_a_reason():
     assert not any(n.proto.has_min or n.proto.has_max for n in at.number_input)
 
 
+@pytest.mark.real_results
 def test_performance_page_shows_phase7_and_other_thresholds():
     at = ok(open_page("performance"))
     m = data.frozen_metrics()
@@ -153,6 +156,7 @@ def test_explainability_page_controls():
     assert "not** 0.7 percentage points" in text(at)
 
 
+@pytest.mark.real_results
 def test_missing_files_give_a_plain_message(monkeypatch, tmp_path):
     import streamlit as st
 

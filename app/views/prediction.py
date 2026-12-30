@@ -52,7 +52,7 @@ def input_form() -> dict:
     left, right, _ = st.columns([2, 1, 2], vertical_alignment="bottom")
     left.selectbox("Start from a fictional profile", list(borrower.PROFILES), key="profile",
                    on_change=load_profile,
-                   help="These borrowers are invented. None is a real LendingClub borrower.")
+                   help="These borrowers are invented. None is a real person.")
     right.button("Reset to profile", on_click=load_profile, icon=":material/restart_alt:",
                  width="stretch")
     st.session_state["saved_profile"] = st.session_state["profile"]
@@ -139,7 +139,7 @@ def inputs_used(s: scoring.Score, inputs: dict) -> None:
     st.markdown(
         f"- **Term** is fixed at 36 months. The model was never tested on 60-month loans.\n"
         f"- **Monthly payment** is computed from amount, rate and term: "
-        f"\\${borrower.monthly_payment(inputs):,.2f}.\n"
+        f"\\${borrower.monthly_payment(inputs):,.2f}, rounded up to the cent.\n"
         "- **Credit history** is counted back from September 2015, the end of the test period.\n"
         "- **State and ZIP code** are not used, because they can stand in for protected "
         "characteristics.")
@@ -186,11 +186,14 @@ def body() -> None:
     benchmarks(result, inputs)
     explanation(result)
     inputs_used(result, inputs)
-    st.info("**Limits.** The model knows only loans that LendingClub approved, trained on 2007-2014 "
-            "and tested on 2015. It relies on LendingClub's own rating, ranks loans with moderate "
-            "accuracy (test ROC-AUC "
-            f"{ui.table('test_metrics')['roc_auc'].iloc[0]:.3f}), and is weaker for incomes below "
-            "\\$30,000.", icon=":material/info:")
+    auc = ui.table("test_metrics")["roc_auc"].iloc[0]
+    st.info("**Limits.** " + ui.say(
+        "The model knows only loans that LendingClub approved, trained on 2007-2014 and tested on "
+        f"2015. It relies on LendingClub's own rating, ranks loans with moderate accuracy (test "
+        f"ROC-AUC {auc:.3f}), and is weaker for incomes below \\$30,000.",
+        "This demo model was trained on invented loans, so its estimates mean nothing for a real "
+        "person. It is not the project's real model, which was trained on historical loans and is "
+        "not published."), icon=":material/info:")
 
 
 body()

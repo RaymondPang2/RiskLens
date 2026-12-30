@@ -63,10 +63,10 @@ Kaggle lists the data as CC0, but it comes from LendingClub, whose later terms a
 | Dashboard project files | No loan rows, ids or credentials (tested) |
 | `.pbix` exports and `.pbi/` cache | Would contain every loan row. Ignored by Git; do not share |
 | Dashboard pages and screenshots | Aggregates only. Viewers can export chart totals, not underlying rows |
-| `reports/explainability/local_profiles.csv`, figures `p7_16` to `p7_18`, and their copies in notebook 07 and the Phase 7 report | **Each shows the model inputs of three real loans, without ids.** Decide on these before making the repository public |
+| `reports/explainability/local_profiles.csv`, figures `p7_16` to `p7_18`, and their copies in notebook 07 and the Phase 7 report | Showed the model inputs of three real loans, without ids. Phase 10 replaced them with invented borrowers. **The old versions are still in Git history** |
 | `p7_14` beeswarm and `p7_15` dependence plots | One unlabelled dot per sampled loan. Low risk, but derived from loan-level data |
 
-The GitHub repository was private when this was checked (2026-12-28). Removing the three-loan files later would not remove them from Git history.
+The GitHub repository was found to be public in Phase 10 (2026-12-30). The full findings are in [privacy_licensing_review.md](privacy_licensing_review.md).
 
 ## Limitations
 

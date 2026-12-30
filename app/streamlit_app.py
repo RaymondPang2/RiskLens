@@ -31,8 +31,11 @@ PAGES = {
         st.Page("views/about.py", title="About and methodology", icon=":material/info:"),
     ],
 }
+from risklens.webapp import ui
+
 navigation = st.navigation(PAGES)
 st.logo(str(Path(__file__).with_name("logo.svg")), size="large")
 with st.sidebar:
-    st.caption("Credit risk analytics and default prediction on 2.26 million LendingClub loans.")
+    st.caption(ui.tagline())
+    st.markdown(f"[Source code]({ui.repo_url()})")
 navigation.run()

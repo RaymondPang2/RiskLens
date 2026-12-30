@@ -147,6 +147,7 @@ def test_changed_or_missing_model_files_are_refused(tmp_path):
         scoring.load_frozen_model("other")
 
 
+@pytest.mark.real_results
 def test_risk_categories_use_the_phase7_bands():
     assert [scoring.risk_category(p) for p in (0, 0.0999, 0.10, 0.2, 0.3, 1.0)] == [
         "Lower", "Lower", "Moderate", "Elevated", "High", "High"]
@@ -186,9 +187,17 @@ def test_app_scores_raw_validation_loans_like_the_frozen_model(engine, models):
     X = pd.concat(rows)[scoring.feature_names(model)]
     expected = model.predict_proba(val.loc[keep, scoring.feature_names(model)])[:, 1]
     gap = np.abs(model.predict_proba(X)[:, 1] - expected)
-    # The app computes the monthly payment, which can differ from the recorded one by a cent. That
-    # changes the result only for the rare loan whose payment ratio sits exactly on a tree split.
-    assert (gap > 1e-6).mean() < 0.02 and gap.max() < 0.01
+    # The app computes the monthly payment, rounded up like LendingClub's. On all 80,176 validation
+    # loans, 23 recorded payments still differ, and only 5 estimates change (by 0.0029 at most).
+    assert (gap > 1e-6).mean() < 0.005 and gap.max() < 0.01
+
+
+def test_payment_is_rounded_up_to_the_cent():
+    inputs = DEFAULT | {"loan_amnt": 10_000, "int_rate": 13.56}
+    assert borrower.monthly_payment(inputs) == 339.65  # exact value 339.6468...
+    exact = 10_000 * (r := 0.1275 / 12) / (1 - (1 + r) ** -36)
+    paid = borrower.monthly_payment(DEFAULT)
+    assert 0 <= paid - exact < 0.01
 
 
 # ------------------------------------------------------------------ tables
@@ -216,6 +225,7 @@ def test_missing_and_broken_tables_raise_a_clear_error(tmp_path):
         data.manifest(tmp_path)
 
 
+@pytest.mark.real_results
 def test_cube_matches_phase4_reports():
     cube, k = data.load_table("cube"), data.load_table("kpis").iloc[0]
     t = data.totals(cube)
@@ -236,6 +246,7 @@ def test_cube_matches_phase4_reports():
         "defaults"].tolist()
 
 
+@pytest.mark.real_results
 def test_risk_bands_match_phase4_reports():
     bands = data.load_table("risk_bands")
     whole = bands[bands["scope"] == "all"]
@@ -287,6 +298,7 @@ def test_empty_selection_gives_no_rate():
         data.filter_cube(data.load_table("cube"), state=["CA"])
 
 
+@pytest.mark.real_results
 def test_model_results_match_phase7():
     m = data.frozen_metrics()
     assert (round(m.roc_auc, 4), round(m.pr_auc, 4), round(m.brier, 4)) == (0.7082, 0.2888, 0.1173)
@@ -303,6 +315,7 @@ def test_model_results_match_phase7():
         "artifacts_sha256"]["final_model.joblib"]
 
 
+@pytest.mark.real_results
 def test_shap_tables_agree_with_phase7():
     dep, dist = data.load_table("shap_dependence"), data.load_table("shap_distribution")
     assert set(dep["model"]) == {"full", "independent"}
@@ -373,4 +386,4 @@ def test_committed_app_files_hold_no_credentials_or_ids():
         text = p.read_text(encoding="utf-8")
         assert not any(s in text for s in secrets), p.name
         assert "get_engine" not in text and "local_profiles" not in text, p.name
-    assert json.loads((ROOT / "app/data/manifest.json").read_text())["min_loans_per_group"] >= 10
+    assert json.loads((config.APP_ROOT / "app/data/manifest.json").read_text())["min_loans_per_group"] >= 10

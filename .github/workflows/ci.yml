@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# No secrets, database, LendingClub data or private model files are used. Tests that need them
+# skip themselves; the app is tested on the synthetic data in demo/.
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.8
+      - run: ruff check src app scripts tests
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            app/requirements.txt
+      # the app's pins come first, so the models load with the versions they were saved with
+      - run: pip install -r app/requirements.txt -r requirements.txt -e .
+      - run: pytest -q -rs
+
+  app:
+    name: Streamlit smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RISKLENS_APP_ROOT: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+      # only what the hosted app installs: no database driver, no test tools
+      - run: pip install -r app/requirements.txt
+      - run: python scripts/smoke_test_app.py

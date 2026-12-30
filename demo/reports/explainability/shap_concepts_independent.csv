@@ -1,0 +1,15 @@
+concept,mean_abs_shap,share
+FICO score,0.33048608,0.26560827
+Recent credit seeking,0.24410292,0.19618301
+Debt-to-income ratio,0.17930671,0.14410696
+Annual income,0.14439648,0.11604996
+Loan-to-income ratio,0.080938985,0.06504983
+Loan term,0.077987019,0.062677365
+Other features,0.077376721,0.062186875
+Revolving utilization,0.048861198,0.039269243
+Credit history length,0.018360817,0.0147564
+Home ownership and mortgages,0.015326056,0.012317394
+Loan purpose,0.015029541,0.012079087
+Previous delinquencies,0.0057498203,0.0046210715
+Loan amount and installment,0.0037081582,0.0029802086
+Employment length,0.0026307703,0.002114323

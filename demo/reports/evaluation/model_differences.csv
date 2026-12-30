@@ -1,0 +1,6 @@
+split,model,metric,ci_low,ci_high,final_minus_model
+test,candidate_uncalibrated,roc_auc,0,0,0
+test,candidate_model_independent,roc_auc,0.0035272615,0.015101209,0.0094685507
+test,logreg_baseline__full__all__none,roc_auc,-0.0016003956,0.0026589799,0.00066595783
+test,logreg_baseline__independent__all__none,roc_auc,0.0046409373,0.015140678,0.010508197
+test,dummy__full__all__none,roc_auc,0.21117556,0.24055337,0.22405225

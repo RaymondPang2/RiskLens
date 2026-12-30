@@ -15,7 +15,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
-markers = ["integration: needs a reachable PostgreSQL (skipped otherwise)"]
+markers = [
+    "integration: needs a reachable PostgreSQL (skipped otherwise)",
+    "real_results: checks results from real loans, which the public copy leaves out (skipped there)",
+]
 
 [tool.ruff]
 line-length = 100

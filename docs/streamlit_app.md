@@ -60,22 +60,30 @@ The script stops if its totals differ from Phase 4, if its SHAP importance diffe
 * **Categories** (lower under 10%, moderate 10-20%, elevated 20-30%, high 30% or more) only help reading. They imply no decision, and the app never recommends approving or rejecting anyone.
 * **SHAP values** explain the raw score in log-odds, before calibration. They are not percentage points and not causes.
 
-Check against real loans: 400 validation loans were passed through the app's inputs and compared with the frozen model. For 398 the probability was the same. The other two differ by up to 0.0028, because the computed payment is one cent away from the recorded one and falls on the other side of a tree split.
+Check against real loans: the monthly payment is the only input the app has to compute. LendingClub rounded it up to the next cent, and since Phase 10 so does the app. Before that it rounded to the nearest cent, which differed from half of the recorded payments. On all 80,176 validation loans:
+
+| Payment rounded | Payments that differ | Estimates that change | Largest change | Loans crossing the 16.5% threshold |
+|---|---|---|---|---|
+| To the nearest cent (Phase 9) | 39,926 | 337 | 0.63 points | 1 |
+| Up to the cent (now) | 23 | 5 | 0.29 points | 0 |
+
+The 23 that remain have recorded payments that the standard formula does not give.
 
 ## Privacy
 
 * No loan records, ids or free text. Every outcome or amount in `app/data/` covers at least 10 loans; smaller groups are pooled, and 2007 to 2009 are shown together.
 * A minimum of 10 loans lowers the risk of singling someone out. It is not formal anonymization.
-* The three real loans behind the Phase 7 waterfall charts are not used. Example borrowers are invented, and a test checks that none matches a real loan.
+* Example borrowers are invented, and a test checks that none matches a real loan.
 * No database connection and no credentials. RiskLens does not store what visitors type, and Streamlit usage statistics are off.
 
-## Before any public deployment
+## Synthetic demo
 
-Phase 10 decisions; nothing has been published.
+The public copy of the project has no real tables or models. There the app reads `demo/`, which has the same layout and is built by `python scripts/build_demo.py` from invented loans. To see it in this repository:
 
-| Item | Status |
-|---|---|
-| Dataset | Kaggle lists it as CC0, but LendingClub later attached its own terms ([data_source.md](data_source.md)). The app ships aggregates only. Whether those terms affect published aggregates or a model trained on the data has not been legally reviewed. |
-| Model files | Not in Git. A deployment has to be given both files. They hold fitted parameters, not loan rows, but publishing them is a separate decision. They are joblib files, which can run code when opened, so load only the hash-checked originals. |
-| Git history | `reports/explainability/local_profiles.csv`, figures `p7_16` to `p7_18` and notebook 07 describe three real loans, without ids. Deleting them now would leave them in the history. **Keep the repository private until this is decided.** |
-| Hosting | Not tested on a hosting service. The app was run from a clean copy with only `app/requirements.txt` installed, without a database, `.env` or datasets. |
+```powershell
+$env:RISKLENS_APP_ROOT = "demo"; streamlit run app/streamlit_app.py --server.address localhost
+```
+
+The demo tables carry a `synthetic` flag. When it is set, every page shows a banner and the texts change to match. The generator (`src/risklens/demo/generate.py`) uses hand-picked round numbers and never reads real loans. The only real figures in the demo are the 11 summary results in `demo/real_results.json`, shown on the About page.
+
+Release decisions: [privacy_licensing_review.md](privacy_licensing_review.md). Hosting: [deployment.md](deployment.md).

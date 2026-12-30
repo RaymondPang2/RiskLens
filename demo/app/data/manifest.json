@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "seed": 2026,
+  "min_loans_per_group": 10,
+  "pooled_loans": 1854,
+  "shap_sample": 6866,
+  "split_loans": {
+    "train": 111191,
+    "validation": 6866,
+    "test": 9062
+  },
+  "final_model_sha256": "9ed60548074a17ed584db23def5e2e1e632c381f259182db7c9d451dc81510d6"
+}

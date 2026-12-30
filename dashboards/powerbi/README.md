@@ -36,7 +36,7 @@ With the dashboard still open:
 python scripts/validate_dashboard.py --dax
 ```
 
-This runs all 37 DAX measures in the open model, checks the relationships and compares the results with the Phase 4 and Phase 7 results. The outcome goes to [reports/dashboard_validation.md](../../reports/dashboard_validation.md).
+This runs all 37 DAX measures in the open model, checks the relationships and compares the results with the Phase 4 and Phase 7 results. The outcome goes to `reports/dashboard_validation.md`.
 
 ## Using the dashboard
 

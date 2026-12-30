@@ -5,6 +5,7 @@ Usage:
     python scripts/evaluate_model.py --stage freeze   # validation only: calibration, threshold, freeze
     python scripts/evaluate_model.py --stage test     # test metrics, segments, drift (needs the freeze)
     python scripts/evaluate_model.py --stage explain  # SHAP and importance (needs the freeze)
+    python scripts/evaluate_model.py --stage profiles # SHAP for the three fictional borrowers
 
 The ``freeze`` stage reads train and validation only and writes
 reports/evaluation/frozen_decisions.json. The test split cannot be loaded
@@ -46,6 +47,7 @@ from risklens.modeling.imbalance import scale_pos_weight
 from risklens.modeling.persistence import environment_info, file_sha256, load_model, save_model
 from risklens.modeling.training import predict_pd
 from risklens.preprocessing.target import TARGET
+from risklens.webapp import borrower, scoring
 
 log = logging.getLogger("evaluate_model")
 OUT = holdout.EVALUATION_DIR
@@ -388,25 +390,30 @@ def stage_explain() -> None:
                    "value": test_ex.importance().corr(ex.importance(), method="spearman")})
     write(pd.DataFrame(checks), EXP, "shap_checks")
 
-    # illustrative loans, picked by predicted PD only
-    pds = predict_pd(final, sample[list(ex.values.columns)])
-    rows = []
-    for name, pos in sv.representative_profiles(pds).items():
-        t = sv.contribution_table(ex, pos)
-        rows.append(t.assign(profile=name, predicted_pd=pds[pos], base_value=ex.base_value,
-                             model_output=ex.output[pos],
-                             value=t["value"].map(lambda v: f"{v:.6g}" if isinstance(v, (float, int, np.number))
-                                                  else str(v))))
-    write(pd.concat(rows), EXP, "local_profiles")
     (EXP / "manifest.json").write_text(json.dumps({
         "model": frozen["decisions"]["model"]["config_id"], "output_space": ex.space,
         "base_value": ex.base_value, "sample": f"{SHAP_SAMPLE} random validation loans",
         "background": f"{BACKGROUND} random training loans", "seed": SEED,
-        "profile_quantiles": sv.PROFILE_QUANTILES, "environment": environment_info()}, indent=2),
-        encoding="utf-8")
+        "environment": environment_info()}, indent=2), encoding="utf-8")
 
 
-STAGES = {"freeze": stage_freeze, "test": stage_test, "explain": stage_explain}
+def stage_profiles() -> None:
+    """Explain the app's three invented borrowers. No loan from the data is shown one by one."""
+    holdout.verify_artifacts(holdout.read_frozen())
+    final = load_model(config.MODEL_DIR / "final_model.joblib")
+    rows = []
+    for name, inputs in zip(("low", "moderate", "high"), borrower.PROFILES.values()):
+        s = scoring.score(final, inputs)
+        t = s.contributions
+        rows.append(t.assign(profile=name, predicted_pd=s.probability, base_value=s.base_log_odds,
+                             model_output=s.log_odds,
+                             value=t["value"].map(lambda v: f"{v:.6g}" if isinstance(v, (float, int, np.number))
+                                                  else str(v))))
+    write(pd.concat(rows), EXP, "local_profiles")
+
+
+STAGES = {"freeze": stage_freeze, "test": stage_test, "explain": stage_explain,
+          "profiles": stage_profiles}
 
 
 def main() -> int:

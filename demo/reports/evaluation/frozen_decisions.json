@@ -1,0 +1,19 @@
+{
+  "decisions": {
+    "synthetic": true,
+    "calibration": {
+      "strategy": "platt",
+      "params": {
+        "intercept": 0.017842797411154524,
+        "slope": 1.0182020076337261
+      }
+    },
+    "threshold": {
+      "value": 0.155
+    },
+    "artifacts_sha256": {
+      "final_model.joblib": "9ed60548074a17ed584db23def5e2e1e632c381f259182db7c9d451dc81510d6",
+      "candidate_model_independent.joblib": "3d1d08b4f17e7f27dd7361f03365a2491a988c18ea109dbaeb7cb4d9d6dbafba"
+    }
+  }
+}

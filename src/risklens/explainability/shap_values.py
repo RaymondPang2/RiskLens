@@ -144,17 +144,6 @@ def category_table(ex: Explanation, feature: str) -> pd.DataFrame:
             .sort_values("mean_shap", ascending=False).reset_index())
 
 
-PROFILE_QUANTILES = {"low": 0.05, "moderate": 0.50, "high": 0.95}
-
-
-def representative_profiles(pd_values, quantiles=None) -> dict[str, int]:
-    """Position of the loan whose PD is nearest each quantile. Chosen from the
-    predictions alone, without looking at outcomes; ties go to the first loan."""
-    p = np.asarray(pd_values, dtype="float64")
-    return {name: int(np.argmin(np.abs(p - np.quantile(p, q))))
-            for name, q in (quantiles or PROFILE_QUANTILES).items()}
-
-
 def contribution_table(ex: Explanation, position: int) -> pd.DataFrame:
     """One loan's contributions, largest first, with the running model output."""
     v = ex.values.iloc[position]

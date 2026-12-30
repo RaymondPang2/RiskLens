@@ -15,7 +15,7 @@ Tracks progress across all ten phases. Items are marked complete only once they 
 | 7 | Model evaluation and SHAP explainability | ✅ Complete |
 | 8 | Power BI dashboard | ✅ Complete |
 | 9 | Streamlit prediction application | ✅ Complete (local, not deployed) |
-| 10 | Testing, documentation, and deployment | ⏳ Not started |
+| 10 | Testing, documentation, and deployment | 🔄 Local work complete; not published or deployed |
 
 ---
 
@@ -215,7 +215,7 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 - [x] All four pages reviewed; clipped, truncated and over-rounded labels fixed
 - [x] Dashboard screenshots added to the README
 
-**Open decision:** three real loans (without ids) appear in the Phase 7 waterfall charts. Decide on them before making the repository public ([review](docs/dashboard_data_model.md#privacy-and-redistribution-review)).
+**Resolved in Phase 10:** three real loans (without ids) appeared in the Phase 7 waterfall charts. They were replaced by invented borrowers, but remain in the Git history.
 
 ## Phase 9 – Streamlit Prediction Application ✅
 
@@ -238,18 +238,27 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 | Mid-career renter | 15.0% | 11.8% |
 | Stretched borrower | 50.6% | 49.3% |
 
-**Open decisions before any public deployment** ([details](docs/streamlit_app.md#before-any-public-deployment))
+**Open decisions** on real loans in the Git history, model files for a host and LendingClub's terms were taken up in Phase 10: see [the review](docs/privacy_licensing_review.md).
 
-- Three real loans (without ids) are in the Git history: keep the repository private until this is resolved.
-- The two model files are git-ignored. Decide whether and how to supply them to a host.
-- LendingClub's later terms have not been legally reviewed for published aggregates or a trained model.
+## Phase 10 – Testing, Documentation, and Deployment 🔄
 
-## Phase 10 – Testing, Documentation, and Deployment ⏳
+Local work is complete. Publishing and deploying wait for the owner's approval.
 
-- [ ] Unit tests for the pipeline modules
-- [ ] CI with GitHub Actions
-- [ ] Final README with verified results
-- [ ] Settle the open decisions of Phase 9, then deploy the app
+- [x] Verify Phases 1-9: 312/312 existing tests passed before any change; `raw.loans` holds 2,260,668 loans and 572,922 are eligible; the frozen model reproduces a test ROC-AUC of 0.7082; the star schema passes its 6 rules and 24 SQL checks. The 37 DAX measures were **not** queried again (Power BI Desktop was closed); the recorded validation from Phases 8 and 9 stands
+- [x] Privacy, licensing and security review (`docs/privacy_licensing_review.md`): no credentials, loan file, dataset, `.pbix` or model was ever committed. The right to redistribute the data could not be established
+- [x] Three real loans replaced by the invented borrowers in the Phase 7 examples (`evaluate_model.py --stage profiles`). No model, metric or decision changed
+- [x] Payment rounding corrected: the app now rounds up to the cent, as LendingClub did. On 80,176 validation loans, 5 estimates still differ instead of 337
+- [x] App: model libraries load on demand, so the first page appears in 3.0 s instead of 5.6 s; clearer texts; source link; developer notes removed
+- [x] Synthetic demo (`scripts/build_demo.py`, `demo/`): invented loans through the real code, labeled on every page
+- [x] Showcase exporter with an allowlist and a scan (`scripts/export_showcase.py`)
+- [x] CI workflow: linter, tests and an app smoke test. Its steps pass in clean copies on Windows. **It has not run on GitHub yet**
+- [x] Tests: 328 in total (16 new), none skipped; Ruff clean. In a clean environment without data, models or database: 294 pass and 34 skip; in the exported showcase: 267 pass and 48 skip
+- [x] Browser check of all six pages in both modes: profiles, filters, reset and refused inputs
+- [x] README, architecture, methodology, deployment guide, interview guide with resume bullets
+- [x] Empty leftovers removed: `config/`, `src/risklens/utils/`, `.gitkeep` files in folders with content
+- [ ] Approve and publish `RiskLens-Showcase`
+- [ ] Approve and deploy the public app, then test it in a fresh browser session
+- [ ] Decide on this repository. It has been **public** since 2026-12-21, although earlier notes assumed it was private. The three real loans (no ids) remain in its Git history
 
 ---
 
@@ -266,3 +275,4 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 | 2026-12-27 | 7 | Frozen decisions, final test evaluation, calibration, threshold and segment analysis, SHAP explainability, reports, model card, notebook, figures, tests |
 | 2026-12-28 | 8 | Star schema, Power BI project with 37 DAX measures and four pages, validation against SQL, pandas and Phase 7, documentation, screenshots, tests |
 | 2026-12-29 | 9 | Streamlit app with six pages, fictional-borrower predictions with SHAP, privacy-checked aggregates, pinned app requirements, documentation, screenshots, tests; Phase 7 SHAP method text corrected |
+| 2026-12-30 | 10 | Privacy and licensing review, synthetic demo, showcase exporter, CI workflow, payment rounding fix, faster first page, fictional Phase 7 examples, final documentation, interview guide, tests |

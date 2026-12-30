@@ -43,7 +43,7 @@ def segments() -> None:
                         f"Default rate by {title.lower()}")
     left, right = st.columns(2)
     with left:
-        st.subheader("Credit grade", help="LendingClub's own risk rating, from A to G.")
+        st.subheader("Credit grade", help="The lender's own risk rating, from A (safest) to G.")
         ui.show(charts.rate_bars(view[view["dimension"] == "grade"], overall, height=400),
                 "rate_grade", "Default rate by credit grade")
     with right:
@@ -107,8 +107,11 @@ def findings() -> None:
                        position=odds["term"].map({k: i for i, k in enumerate(ODDS)}))
     odds = odds.sort_values(["model", "position"])
     ui.show(charts.odds_chart(odds), "phase5_odds", "Adjusted odds ratios with 95% intervals")
-    st.markdown("Utilization shows a clear gap on its own but almost none once FICO score and grade "
-                "are held fixed. Past delinquency barely matters among approved loans.")
+    st.markdown(ui.say(
+        "Utilization shows a clear gap on its own but almost none once FICO score and grade are held "
+        "fixed. Past delinquency barely matters among approved loans.",
+        "Most of these associations shrink once grade is held fixed. The invented grade was built "
+        "from some of the same characteristics, so it already carries part of their effect."))
 
 
 @ui.page("Credit risk analytics",
@@ -117,8 +120,11 @@ def findings() -> None:
 def body() -> None:
     segments()
     findings()
-    st.info("**Limits.** Only loans that LendingClub approved are in the data, so nothing here "
-            "describes rejected applicants. Outcomes are known for 36-month loans issued up to "
+    st.info(ui.say("**Limits.** Only loans that LendingClub approved are in the data, so nothing "
+                   "here describes rejected applicants. ",
+                   "**Limits.** These patterns were built into the invented loans. They show the "
+                   "method, not findings about real borrowers. ") +
+            "Outcomes are known for 36-month loans issued up to "
             "September 2015 and 60-month loans up to September 2013. Segments also differ in other "
             "ways than the one shown.", icon=":material/info:")
 

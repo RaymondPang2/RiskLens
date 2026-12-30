@@ -45,8 +45,9 @@ def compare_models() -> None:
     d = d[(d["split"] == "test") & (d["metric"] == "roc_auc")].set_index("model")
     lr = d.loc["logreg_baseline__full__all__none"]
     ind = d.loc["candidate_model_independent"]
-    st.markdown(f"The final model beats logistic regression by {lr.final_minus_model:.4f} ROC-AUC "
-                f"(95% CI {lr.ci_low:.4f} to {lr.ci_high:.4f}): a reliable but small gain. Without "
+    gain = "a reliable but small gain" if lr.ci_low > 0 else "too small to tell apart from chance"
+    st.markdown(f"The final model scores {lr.final_minus_model:+.4f} ROC-AUC against logistic "
+                f"regression (95% CI {lr.ci_low:.4f} to {lr.ci_high:.4f}): {gain}. Without "
                 "LendingClub's own grade and interest rate it loses "
                 f"{ind.final_minus_model:.4f} ({ind.ci_low:.4f} to {ind.ci_high:.4f}).")
     with st.expander("Model selection on validation data", icon=":material/table:"):
@@ -59,8 +60,10 @@ def compare_models() -> None:
                     ("roc_auc", "ROC-AUC"), ("pr_auc", "PR-AUC"), ("log_loss", "Log loss"),
                     ("brier", "Brier"))})
         st.caption(f"{int(v['tn'].iloc[0] + v['fp'].iloc[0] + v['fn'].iloc[0] + v['tp'].iloc[0]):,} "
-                   "validation loans issued January to April 2015. XGBoost was chosen here, before "
-                   "the test loans were read.")
+                   "validation loans issued January to April 2015. " + ui.say(
+                       "XGBoost was chosen here, before the test loans were read.",
+                       "The demo uses fixed settings: the four-model tuning was done on the real "
+                       "data."))
 
 
 def curves(m) -> None:
@@ -145,6 +148,13 @@ def calibration(m) -> None:
 
 def limits() -> None:
     st.header("Limitations")
+    if ui.demo():
+        st.markdown(
+            "- **Synthetic loans.** Outcomes follow a rule written by hand, so these scores show that "
+            "the evaluation works. They are not evidence about any lender or borrower.\n"
+            "- **36-month loans only** in validation and test, as in the real project.\n"
+            "- **Default settings.** The demo models are small and were not tuned.")
+        return
     s = ui.table("segments").set_index(["dimension", "segment"])
     low, f = s.loc[("income", "<$30k")], s.loc[("grade", "F")]
     st.markdown(

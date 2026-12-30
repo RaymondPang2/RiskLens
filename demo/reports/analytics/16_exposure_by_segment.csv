@@ -1,0 +1,13 @@
+segment,loans,originated_amount,dimension
+debt_consolidation,119909,1.6614211e+09,purpose
+credit_card,48151,6.655798e+08,purpose
+home_improvement,19129,2.649957e+08,purpose
+other,16901,2.340281e+08,purpose
+major_purchase,9693,1.340839e+08,purpose
+small_business,5992,83781800,purpose
+medical,5993,82257000,purpose
+car,4760,66277400,purpose
+renewable_energy,2433,33634200,purpose
+moving,2400,33173900,purpose
+house,2344,32446000,purpose
+vacation,2287,31663100,purpose

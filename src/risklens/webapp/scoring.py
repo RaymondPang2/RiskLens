@@ -28,7 +28,7 @@ CATEGORIES = (("Lower", 0.0, 0.10), ("Moderate", 0.10, 0.20), ("Elevated", 0.20,
 
 def frozen_decisions() -> dict:
     try:
-        return read_frozen()["decisions"]
+        return read_frozen(config.APP_ROOT / "reports" / "evaluation")["decisions"]
     except (PermissionError, ValueError, KeyError) as e:
         raise ArtifactError("reports/evaluation/frozen_decisions.json is missing or unreadable.") \
             from e
@@ -40,7 +40,10 @@ def load_frozen_model(name: str = FINAL, model_dir=None):
 
     file = f"{name}.joblib"
     expected = frozen_decisions()["artifacts_sha256"].get(file)
-    path = (model_dir or config.MODEL_DIR) / file
+    if model_dir is None:
+        real = config.APP_ROOT == config.PROJECT_ROOT
+        model_dir = config.MODEL_DIR if real else config.APP_ROOT / "models"
+    path = model_dir / file
     if expected is None:
         raise ArtifactError(f"{file} is not one of the frozen models.")
     if not path.exists():

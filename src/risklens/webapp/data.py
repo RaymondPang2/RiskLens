@@ -16,9 +16,8 @@ from risklens import config
 from risklens.dashboard.labels import MODEL_LABELS
 
 APP_DATA_DIR = config.PROJECT_ROOT / "app" / "data"
-REPORTS_DIR = config.PROJECT_ROOT / "reports"
 
-#: Every table the app reads: name -> path under the project root.
+#: Every table the app reads: name -> path under ``config.APP_ROOT``.
 TABLES = {
     "kpis": "reports/analytics/01_portfolio_kpis.csv",
     "monthly": "reports/analytics/04_origination_monthly.csv",
@@ -52,7 +51,7 @@ class ArtifactError(RuntimeError):
 
 
 def load_table(name: str, root: Path | None = None) -> pd.DataFrame:
-    path = Path(root or config.PROJECT_ROOT) / TABLES[name]
+    path = Path(root or config.APP_ROOT) / TABLES[name]
     try:
         # "None" is a band label (no delinquencies), so only empty cells are missing
         return pd.read_csv(path, keep_default_na=False, na_values=["", "nan"])
@@ -75,11 +74,23 @@ def comparison(split: str = "test", root: Path | None = None) -> pd.DataFrame:
 
 
 def manifest(root: Path | None = None) -> dict:
-    path = Path(root or config.PROJECT_ROOT) / "app" / "data" / "manifest.json"
+    path = Path(root or config.APP_ROOT) / "app" / "data" / "manifest.json"
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError) as e:
         raise ArtifactError("The file app/data/manifest.json is missing or unreadable.") from e
+
+
+def is_synthetic(root: Path | None = None) -> bool:
+    """True when the installed tables describe invented loans. The data say so themselves, so the
+    pages cannot show synthetic numbers without the label."""
+    return bool(manifest(root).get("synthetic", False))
+
+
+def real_results() -> dict | None:
+    """Summary metrics of the real-data evaluation, quoted by the synthetic demo."""
+    path = config.APP_ROOT / "real_results.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 # ------------------------------------------------------------------ portfolio cube

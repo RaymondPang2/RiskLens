@@ -30,8 +30,9 @@ def filters(cube) -> dict[str, list]:
 
 
 @ui.page("Portfolio overview",
-         "LendingClub loans issued from June 2007 to December 2018. **Volume** counts every loan. "
-         "**Default rates** use only loans old enough to have a final outcome.")
+         "How much was lent, to whom, and how it turned out: loans issued from June 2007 to "
+         "December 2018. **Volume** counts every loan. **Default rates** use only loans old enough "
+         "to have a final outcome.")
 def body() -> None:
     cube = ui.table("cube").astype({"issue_year": str})
     chosen = filters(cube)
@@ -86,7 +87,9 @@ def body() -> None:
                                "Loans issued" if measure == "Loans" else "Amount issued",
                                "~s" if measure == "Loans" else "$~s"),
                 "trend_annual", "Originations per year")
-        st.caption("2007 to 2009 are shown together because few loans were issued in those years.")
+        st.caption(ui.say("2007 to 2009 are shown together because few loans were issued in those "
+                          "years. ", "2007 to 2009 are shown together. ") +
+                   "Point at a bar for the exact figures.")
 
     left, right = st.columns(2)
     for column, key, title in ((left, "grade", "By credit grade"), (right, "purpose", "By purpose")):

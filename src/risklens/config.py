@@ -27,6 +27,22 @@ RANDOM_SEED = int(os.getenv("RANDOM_SEED", "42"))
 
 EXTERNAL_DATA_DIR = PROJECT_ROOT / "data" / "external"
 LOG_DIR = PROJECT_ROOT / "logs"
+
+
+def _app_root() -> Path:
+    """Where the Streamlit app finds its tables and models.
+
+    The repository root holds the results on real data. The public showcase does not ship them, so
+    there the app falls back to ``demo/``: the same layout, built from synthetic loans only.
+    """
+    if chosen := os.getenv("RISKLENS_APP_ROOT"):
+        return PROJECT_ROOT / chosen
+    marker, demo = Path("app/data/manifest.json"), PROJECT_ROOT / "demo"
+    use_demo = not (PROJECT_ROOT / marker).exists() and (demo / marker).exists()
+    return demo if use_demo else PROJECT_ROOT
+
+
+APP_ROOT = _app_root()
 RAW_SCHEMA = os.getenv("RAW_SCHEMA", "raw")
 
 

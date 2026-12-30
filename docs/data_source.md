@@ -17,7 +17,7 @@ Metadata above was read from Kaggle's public dataset API (`/api/v1/datasets/view
 
 ### Licensing caveat
 
-Kaggle lists the dataset as CC0. The publisher also notes that LendingClub later added terms of use to its own download page, and LendingClub no longer publishes these files. This project uses the data for non-commercial, educational analysis and does **not** redistribute it: raw files are git-ignored and must be downloaded by each user.
+Kaggle lists the dataset as CC0, a label chosen by the uploader. The uploader also notes that LendingClub later added terms of use to its own download page, and LendingClub (renamed Happen Bank in June 2026) no longer publishes these files. Its current site terms do not allow republishing. The right to redistribute could not be established: see [privacy_licensing_review.md](privacy_licensing_review.md). This project uses the data for non-commercial, educational analysis and does **not** redistribute it: raw files are git-ignored and must be downloaded by each user.
 
 ## Integrity
 

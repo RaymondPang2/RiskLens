@@ -15,6 +15,7 @@ from risklens.explainability import shap_values as sv
 from risklens.modeling.data import make_feature_set
 from risklens.modeling.models import build_pipeline
 from risklens.preprocessing.pipeline import FeatureSet
+from risklens.webapp import borrower
 
 FS = FeatureSet(numeric=["x", "noise"], log_numeric=["amount"], binary=["flag"],
                 categorical=["cat", "cat_b"])
@@ -94,15 +95,14 @@ def test_direction_and_category_tables(models, data):
     assert sv.category_table(ex, "cat").level.iloc[0] == "c"
 
 
-def test_contributions_and_profiles(models, data):
+def test_contributions_add_up(models, data):
     X, _ = data
     ex = sv.explain(models["xgboost"], X.head(500))
     p = models["xgboost"].predict_proba(X.head(500))[:, 1]
-    prof = sv.representative_profiles(p)
-    assert p[prof["low"]] < p[prof["moderate"]] < p[prof["high"]]
-    t = sv.contribution_table(ex, prof["high"])
+    riskiest = int(p.argmax())
+    t = sv.contribution_table(ex, riskiest)
     assert t.shap_value.abs().is_monotonic_decreasing
-    assert expit(t.running_output.iloc[-1]) == pytest.approx(p[prof["high"]], abs=1e-5)
+    assert expit(t.running_output.iloc[-1]) == pytest.approx(p[riskiest], abs=1e-5)
 
 
 def test_gain_permutation_and_concepts(models, data):
@@ -132,10 +132,15 @@ EXP = config.PROJECT_ROOT / "reports" / "explainability"
 def test_saved_explanations_are_additive_and_consistent():
     if not (EXP / "manifest.json").exists():
         pytest.skip("run scripts/evaluate_model.py first")
+    if not (config.MODEL_DIR / "feature_set.json").exists():
+        pytest.skip("run scripts/build_features.py first")
     checks = pd.read_csv(EXP / "shap_checks.csv").set_index("check").value
     assert (checks[checks.index.str.startswith("additivity")] < 1e-3).all()
     prof = pd.read_csv(EXP / "local_profiles.csv")
     for _, g in prof.groupby("profile"):
         assert g.base_value.iloc[0] + g.shap_value.sum() == pytest.approx(g.model_output.iloc[0], abs=1e-3)
+    # the published examples are the invented borrowers, never loans from the data
+    invented = [f"{p['annual_inc']:.6g}" for p in borrower.PROFILES.values()]
+    assert prof[prof.feature == "annual_inc"].value.astype(float).map("{:.6g}".format).tolist() == invented
     top = pd.read_csv(EXP / "shap_importance_full.csv")
     assert set(top.feature) == set(make_feature_set("full").all)

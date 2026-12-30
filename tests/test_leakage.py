@@ -36,6 +36,7 @@ def test_registry_covers_every_source_column_once():
                                                          "excluded"}
 
 
+@pytest.mark.real_results
 def test_dictionary_leakage_flags_are_all_excluded():
     dd = pd.read_csv(DICTIONARY)
     flagged = set(dd.loc[dd.leakage_risk.isin(["high", "target"]), "column"])

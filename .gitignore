@@ -29,7 +29,7 @@ data/external/*
 !reports/analytics/*.csv
 # small Phase 6 tuning and validation-metric tables (no loan-level data)
 !reports/modeling/*.csv
-# small Phase 7 evaluation and SHAP tables (aggregates, plus three illustrative loans without ids)
+# small Phase 7 evaluation and SHAP tables (aggregates, and three invented borrowers)
 !reports/evaluation/*.csv
 !reports/explainability/*.csv
 # two Phase 5 result tables shown in the Streamlit app (aggregates only)
@@ -37,6 +37,8 @@ data/external/*
 !reports/statistics/logit_odds_ratios.csv
 # aggregate tables of the Streamlit app (groups of at least 10 loans)
 !app/data/*.csv
+# synthetic demo: invented loans only (Phase 10)
+!demo/**/*.csv
 *.parquet
 *.zip
 
@@ -45,6 +47,8 @@ models/*
 !models/.gitkeep
 *.pkl
 *.joblib
+# demo models, trained on invented loans only
+!demo/models/*.joblib
 
 # ---------- Logs ----------
 logs/

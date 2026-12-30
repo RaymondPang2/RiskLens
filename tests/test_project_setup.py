@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from risklens import config
 
 EXPECTED_DIRS = [
@@ -21,6 +23,7 @@ def test_project_root_detected():
     assert (config.PROJECT_ROOT / "README.md").is_file()
 
 
+@pytest.mark.real_results
 def test_expected_directories_exist():
     for rel in EXPECTED_DIRS:
         assert (config.PROJECT_ROOT / rel).is_dir(), f"missing directory: {rel}"

@@ -18,6 +18,16 @@ from risklens import config
 from risklens.db import apply_schema_scripts, drop_schema
 from risklens.ingestion.schema import COLUMN_SPEC
 
+#: The public showcase leaves out the results computed from real loans.
+HAS_REAL_RESULTS = (config.PROJECT_ROOT / "reports/evaluation/test_metrics.csv").exists()
+
+
+def pytest_collection_modifyitems(items):
+    if not HAS_REAL_RESULTS:
+        for item in items:
+            if "real_results" in item.keywords:
+                item.add_marker(pytest.mark.skip(reason="real-data results are not published"))
+
 
 def make_row(**values) -> dict:
     """A minimal valid loan record; override fields with keyword arguments."""

@@ -31,8 +31,8 @@ def global_view() -> None:
     which = st.segmented_control("Model", list(MODELS), default="full", key="xai_model",
                                  format_func=MODELS.get) or "full"
     sample = ui.manifest()["shap_sample"]
-    st.caption(f"Based on {sample:,} randomly chosen validation loans (36 months, January to April "
-               "2015).")
+    st.caption(f"Based on {sample:,} {ui.say('randomly chosen', 'invented')} validation loans "
+               "(36 months, January to April 2015).")
     imp = ui.table(f"importance_{which}")
     imp.attrs["total"] = imp["mean_abs_shap"].sum()
     left, right = st.columns([1, 1.25])
