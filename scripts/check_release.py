@@ -22,7 +22,7 @@ from risklens import config
 #: Must never be tracked. The demo's tables and models hold invented loans only.
 FORBIDDEN = re.compile(
     r"(^|/)\.env$|^(data|models|logs)/(?!(.*/)?\.gitkeep$)|^notebooks/.*\.ipynb$|^app/data/"
-    r"|^reports/(?!figures/(p8|p10|p7_04)_)(?!.*\.gitkeep$)"
+    r"|^reports/(?!figures/p10_)(?!.*\.gitkeep$)"
     r"|^docs/(data_dictionary|feature_dictionary|business_metrics|interview_prep)\."
     r"|local_profiles\.csv$|\.(parquet|pbix|abf|pkl|xlsx|gz|zip)$"
     r"|^(?!demo/).*\.(csv|joblib)$", re.IGNORECASE)

@@ -35,8 +35,6 @@ notebooks/*.ipynb
 reports/*
 !reports/figures/
 reports/figures/*
-!reports/figures/p7_04_*.png
-!reports/figures/p8_*.png
 !reports/figures/p10_*.png
 docs/data_dictionary.*
 docs/feature_dictionary.*

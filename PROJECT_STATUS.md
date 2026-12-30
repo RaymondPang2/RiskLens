@@ -213,7 +213,7 @@ All 16 primary tests are significant after Holm correction; 12 are material. Adj
 - [x] DAX validated in the open model: all 37 measures are covered by 24 checks against Phase 4, Phase 7 and pandas; 24 relationships are active, many-to-one and single-direction, with 0 unmatched fact rows
 - [x] Interactions tested in Desktop: five slicers, slicer sync across the first three pages, cross-filtering, drill-down on four charts and tooltips. Filtered cards matched PostgreSQL
 - [x] All four pages reviewed; clipped, truncated and over-rounded labels fixed
-- [x] Dashboard screenshots added to the README
+- [x] Dashboard screenshots taken (kept locally since Phase 10)
 
 **Resolved in Phase 10:** three real loans (without ids) appeared in the Phase 7 waterfall charts. They were replaced by invented borrowers.
 
@@ -250,7 +250,7 @@ The app deployment is the last open item.
 - [x] Payment rounding corrected: the app now rounds up to the cent, as LendingClub did. On 80,176 validation loans, 5 estimates still differ instead of 337
 - [x] App: model libraries load on demand, so the first page appears in 3.0 s instead of 5.6 s; clearer texts; source link; developer notes removed
 - [x] Synthetic demo (`scripts/build_demo.py`, `demo/`): invented loans through the real code, labeled on every page
-- [x] Restricted files taken out of Git and kept locally: detailed tables, notebooks, most charts, data and feature dictionaries. File paths named under Phases 2 to 9 may refer to them. `scripts/check_release.py` enforces the list
+- [x] Restricted files taken out of Git and kept locally: detailed tables, notebooks, charts and screenshots of real data, data and feature dictionaries. File paths named under Phases 2 to 9 may refer to them. `scripts/check_release.py` enforces the list
 - [x] CI workflow: linter, tests and an app smoke test. Its steps pass in clean copies on Windows. **It has not run on GitHub yet**
 - [x] Tests: 328 in total (16 new), none skipped with data, models and database present; Ruff clean. A fresh clone skips the tests that need them
 - [x] Browser check of all six pages in both modes: profiles, filters, reset and refused inputs

@@ -21,11 +21,10 @@ A person can only place in the public domain what is theirs to give, so the CC0 
 |---|---|---|
 | Source code, SQL, DAX, tests, documentation | Yes | Written for this project |
 | Summary results: counts, default rates, test outcomes, model metrics | Yes | Findings the project measured |
-| Four Power BI screenshots and one calibration chart | Yes | Images of results. No loan can be read from them |
 | Synthetic loans, tables and models in `demo/` | Yes | Invented with hand-picked numbers, never fitted to real loans |
 | Loan records, prepared datasets, predictions per loan | **No** | Real people's credit data |
 | Model trained on real loans | **No** | Derived from the restricted data |
-| Detailed result tables, notebooks and other charts | **No** | Together, a substantial compilation derived from the data |
+| Detailed result tables, notebooks, charts and Power BI screenshots | **No** | Together, a substantial compilation derived from the data |
 | Data and feature dictionaries | **No** | They quote LendingClub's own column descriptions |
 
 `scripts/check_release.py` enforces this list, and CI runs it on every push. Anyone who obtains the dataset under its own terms can produce the withheld files with the scripts.

@@ -110,8 +110,6 @@ The gain over logistic regression is reliable but small. At an example threshold
 
 Platt scaling, fitted on validation loans, corrects the probabilities. On test, predicted and observed rates agree within 0.6 points in every risk band.
 
-![Calibration on validation and test](reports/figures/p7_04_calibration_curve.png)
-
 ### SHAP explanations
 
 LendingClub's grade and rate carry 26% of the importance, followed by recent credit-seeking (14%), debt-to-income (7%), income (7%) and loan-to-income (6%). These describe the model, not the causes of default. The demo app shows the same analysis on invented loans:
@@ -120,13 +118,16 @@ LendingClub's grade and rate carry 26% of the importance, followed by recent cre
 
 ## Power BI report
 
-Real data, aggregates only. Four pages on a star schema, generated as text files so that they can be reviewed and tested. [Setup](dashboards/powerbi/README.md) · [data model](docs/dashboard_data_model.md) · [measures](docs/dax_measures.md)
+Four pages on a star schema, generated as text files so that they can be reviewed and tested. [Setup](dashboards/powerbi/README.md) · [data model](docs/dashboard_data_model.md) · [measures](docs/dax_measures.md)
 
-![Executive Overview: 2,260,668 loans, $34.0bn originated, 14.6% observed default rate](reports/figures/p8_01_executive_overview.png)
+| Page | Shows |
+|---|---|
+| Executive overview | Volume, amount, default rate and trends |
+| Credit risk analysis | Default rates by grade, income, debt-to-income, term and purpose, with drill-down |
+| Borrower segmentation | Borrower bands, and predicted against observed default |
+| Model performance | Test metrics, curves and SHAP importance |
 
-![Credit Risk Analysis: default rates by grade, income, debt-to-income, issue year, term and purpose](reports/figures/p8_02_credit_risk_analysis.png)
-
-[Borrower segmentation](reports/figures/p8_03_borrower_risk_segmentation.png) · [Model performance](reports/figures/p8_04_model_performance.png)
+Screenshots are left out because they show charts built from the restricted data.
 
 ## Streamlit app
 
@@ -284,7 +285,7 @@ app/                  Streamlit pages, aggregate tables, pinned requirements
 dashboards/powerbi/   Power BI project as text files
 demo/                 Invented loans and two small demo models for a public app
 docs/                 Architecture, methodology, data, schema, deployment, data rights
-reports/figures/      Screenshots and charts
+reports/figures/      Screenshots of the demo app
 scripts/              Command-line entry points
 sql/                  Schema, analytics layer and 20 queries
 src/risklens/         Python package: ingestion, preprocessing, features, analytics, statistics,
